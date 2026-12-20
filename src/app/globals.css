@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* HelloGrandthum design tokens, from the approved design canvas (Tokens board).
+   These are the only colours, type sizes and radii the site uses. */
+@theme {
+  --color-forest: #12302a;
+  --color-forest-2: #2d5649;
+  --color-orange: #b4461a; /* actions, links and selected states only */
+  --color-orange-dark: #8e3512;
+  --color-mustard: #edbe41;
+  --color-cream: #faf3e8;
+  --color-sand: #f3ebdd;
+  --color-slate: #4f5f58;
+  --color-mist: #bfcdc6;
+  --color-sage: #6f8b80; /* control borders, occupied units */
+  --color-bronze: #9c8a60; /* reserved units */
+  --color-success: #1e6b43;
+  --color-line: #e4daca;
+  --color-mint: #6fcf97;
+
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Type scale: 12 14 16 18 22 28 36 44 56 76 */
+  --text-title-sm: 1.375rem;
+  --text-title-sm--line-height: 1.2;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-title-lg: 2.25rem;
+  --text-title-lg--line-height: 1.15;
+  --text-display-sm: 2.75rem;
+  --text-display-sm--line-height: 1.1;
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.05;
+  --text-display-lg: 4.75rem;
+  --text-display-lg--line-height: 1.02;
+
+  --radius-card: 24px;
+  --radius-panel: 32px;
+
+  --animate-marquee: marquee 48s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Base styles sit in the base layer so Tailwind utilities (text-forest...) override them. */
+@layer base {
+  html {
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    background: var(--color-cream);
+    color: var(--color-forest);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--color-orange);
+  }
+  a:hover {
+    color: var(--color-orange-dark);
+  }
+
+  /* Visible focus on everything: forest on light, mustard on dark panels (.dk). */
+  :focus-visible {
+    outline: 3px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+  .dk :focus-visible {
+    outline-color: var(--color-mustard);
+  }
+}
+
+/* Office card bands: brand colour with a faint window-grid facade pattern. */
+.band {
+  --grid: rgb(18 48 42 / 0.14);
+  background-image:
+    repeating-linear-gradient(90deg, var(--grid) 0 2px, transparent 2px 28px),
+    repeating-linear-gradient(0deg, var(--grid) 0 2px, transparent 2px 28px);
+}
+.band-mustard {
+  background-color: var(--color-mustard);
+}
+.band-forest {
+  background-color: var(--color-forest);
+  --grid: rgb(250 243 232 / 0.12);
+}
+.band-forest2 {
+  background-color: var(--color-forest-2);
+  --grid: rgb(250 243 232 / 0.14);
+}
+.band-orange {
+  background-color: var(--color-orange);
+  --grid: rgb(255 255 255 / 0.16);
+}
+.stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(250 243 232 / 0.04) 0 2px,
+    transparent 2px 18px
+  );
+}
+
+/* Auto-sliding rows: pause on hover, focus or the Pause button; still under reduced motion. */
+.marquee-track {
+  animation: var(--animate-marquee);
+}
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+  animation-duration: 56s;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused="true"] .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-view {
+    overflow-x: auto !important;
+  }
+}
