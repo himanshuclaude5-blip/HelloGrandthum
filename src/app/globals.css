@@ -113,3 +113,66 @@
 .auto-row::-webkit-scrollbar {
   display: none;
 }
+
+/* Home hero campus illustration (see components/home/campus-art.tsx).
+   Extra tints used only inside the drawing. */
+.campus-art {
+  --art-horizon: #3e6a5b;
+  --art-ground: #1b4238;
+  --art-glass-light: #d5e0da;
+  --art-glass: #7e998e;
+  --art-glass-dark: #1f4239;
+  --art-shadow: #0c231e;
+}
+.art-chip {
+  fill: var(--color-cream);
+  transition: fill 0.15s;
+}
+.art-pin:hover .art-chip {
+  fill: var(--color-mustard);
+}
+.art-pin:focus-visible {
+  outline: none;
+}
+.art-pin:focus-visible .art-chip {
+  fill: var(--color-mustard);
+  stroke: var(--color-cream);
+  stroke-width: 3;
+}
+.art-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-pulse 2.4s ease-out infinite;
+}
+.art-lit {
+  animation: art-twinkle 5s ease-in-out infinite;
+}
+.art-traffic {
+  animation: art-drive 6s linear infinite;
+}
+.art-traffic-back {
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+@keyframes art-pulse {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+@keyframes art-twinkle {
+  50% { opacity: 0.35; }
+}
+@keyframes art-drive {
+  to { stroke-dashoffset: -260; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-pulse,
+  .art-lit,
+  .art-traffic {
+    animation: none;
+  }
+}
+.art-paused .art-pulse,
+.art-paused .art-lit,
+.art-paused .art-traffic {
+  animation-play-state: paused;
+}

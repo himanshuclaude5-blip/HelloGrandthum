@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Eyebrow } from "@/components/ui";
 import { TowerSelect } from "@/components/tower-select";
+import { CampusArt } from "@/components/home/campus-art";
 
 type Props = {
   stats: { verified: number; openNow: number; buildings: number };
@@ -15,6 +16,7 @@ const chip =
 
 export function Hero({ stats, towers }: Props) {
   const [openNow, setOpenNow] = useState(false);
+  const [artPaused, setArtPaused] = useState(false);
 
   return (
     <section className="bg-cream px-3 pt-6 md:px-8">
@@ -93,9 +95,19 @@ export function Hero({ stats, towers }: Props) {
             <rect width="128" height="128" fill="url(#hero-dots)" />
           </svg>
           <div aria-hidden="true" className="absolute -bottom-6 -right-6 left-6 top-6 rounded-card border-2 border-mustard" />
-          {/* Replace with the campus aerial photo or render when it is supplied. */}
-          <div className="relative grid aspect-square w-full place-items-center rounded-card bg-forest-2 text-sm text-mist">
-            Campus aerial render
+          <div className={`relative aspect-square w-full overflow-hidden rounded-card bg-forest ${artPaused ? "art-paused" : ""}`}>
+            <CampusArt />
+            <button
+              type="button"
+              onClick={() => setArtPaused((v) => !v)}
+              aria-pressed={artPaused}
+              aria-label="Pause the campus animation"
+              className="absolute right-3 top-3 grid size-11 cursor-pointer place-items-center rounded-full bg-forest/70 text-cream hover:bg-forest motion-reduce:hidden"
+            >
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                {artPaused ? <path d="M7 4v16l13-8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
+              </svg>
+            </button>
           </div>
           <Link
             href="/visit"
