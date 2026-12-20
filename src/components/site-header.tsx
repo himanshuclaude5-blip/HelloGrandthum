@@ -4,7 +4,7 @@ import { LogoMark, LogoWordmark } from "@/components/logo";
 // href null: the page is not built yet, so the item shows but does nothing.
 const NAV: { href: string | null; label: string }[] = [
   { href: "/#offices", label: "@Grandthum" },
-  { href: null, label: "Explore" }, // will link to the new Explore page
+  { href: "/explore", label: "Explore" }, // page not built yet: shows the 404 page
   { href: "/#events-offers", label: "Events & Offers" },
   { href: "/#jobs", label: "Jobs" },
   { href: "/#spaces", label: "Spaces" },
@@ -54,7 +54,7 @@ export function SiteHeader() {
           )}
         </nav>
         <Link
-          href="/#business"
+          href="/business"
           className="ml-auto inline-flex min-h-11 items-center rounded-full border-[1.5px] border-forest px-5 text-sm font-medium text-forest no-underline hover:bg-forest hover:text-cream md:ml-0"
         >
           For businesses
