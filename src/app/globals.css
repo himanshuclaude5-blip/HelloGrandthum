@@ -16,6 +16,11 @@
   --color-bronze: #9c8a60; /* reserved units */
   --color-success: #1e6b43;
   --color-line: #e4daca;
+  --color-line-strong: #cdbfa6; /* card outlines on the Explore pages */
+  --color-sand-2: #e9dfcc; /* floor plan corridor */
+  --color-unit: #f6f1e7; /* occupied, unlisted unit */
+  --color-core: #d9e2dd; /* lifts, stairs and services on the floor plan */
+  --color-hatch: #eaddc2; /* reserved unit hatching */
   --color-mint: #6fcf97;
 
   --font-serif: var(--font-fraunces), Georgia, serif;

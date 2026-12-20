@@ -2,7 +2,8 @@
 // connected; when it is, replace the internals of these functions, not their callers.
 import "server-only";
 import { cacheLife } from "next/cache";
-import { openStatus } from "@/lib/hours";
+import { hoursSummary, openStatus } from "@/lib/hours";
+import { PLAN_UNITS, unitLabel } from "@/lib/floor-plan";
 import * as sample from "@/lib/sample-data";
 import type { Band, TowerSlug } from "@/lib/sample-data";
 
@@ -12,7 +13,7 @@ export type OfficeCard = {
   slug: string;
   name: string;
   category: string;
-  place: string; // "Suite 510"
+  place: string; // "Floor 5, Unit C-510"
   tower: string; // "IT Tower 3"
   band: Band;
   open: boolean;
@@ -161,3 +162,164 @@ export async function getHomeData() {
 }
 
 export type HomeData = Awaited<ReturnType<typeof getHomeData>>;
+
+// ---------- Explore ----------
+
+export type UnitKind = "listed" | "occupied" | "vacant" | "reserved";
+
+export type ExploreUnit = {
+  label: string; // "B-406", "G-04"
+  planId: string | null; // "06" on the IT tower plan; null in Retail Spaces
+  kind: UnitKind;
+  business?: { slug: string; name: string; category: string; band: Band; open: boolean; status: string; hours: string };
+  areaSqFt?: number;
+};
+
+export type ExploreTower = { slug: TowerSlug; name: string; retail: boolean; letter: string; floorCount: number };
+
+const RETAIL_FLOOR_PARAM = ["g", "1", "2"];
+
+/** URL segment for a floor: "4" in the IT towers, "g" for the Retail ground floor. */
+export const floorParam = (tower: TowerSlug, n: number) => (tower === "retail" ? RETAIL_FLOOR_PARAM[n] : String(n));
+
+export const floorHref = (tower: TowerSlug, n: number, unit?: string) =>
+  `/explore/${tower}/${floorParam(tower, n)}${unit ? `?unit=${encodeURIComponent(unit)}` : ""}`;
+
+function floorsOf(tower: TowerSlug) {
+  const t = sample.towers.find((x) => x.slug === tower)!;
+  return t.type === "retail" ? [0, 1, 2] : Array.from({ length: t.floorCount }, (_, i) => i + 1);
+}
+
+/** Every building and floor, for static pages. */
+export function allFloors() {
+  return sample.towers.flatMap((t) => floorsOf(t.slug).map((n) => ({ building: t.slug, floor: floorParam(t.slug, n) })));
+}
+
+function towerInfo(slug: TowerSlug): ExploreTower {
+  const t = sample.towers.find((x) => x.slug === slug)!;
+  return { slug, name: t.name, retail: t.type === "retail", letter: t.letter, floorCount: t.floorCount };
+}
+
+/** Floors with listed businesses and with vacant units, per building. */
+function floorMarks(tower: TowerSlug) {
+  return {
+    listed: new Set<number>(sample.businesses.filter((b) => b.tower === tower).map((b) => b.floor)),
+    vacant: new Set<number>(sample.spaces.filter((s) => s.tower === tower).map((s) => s.floor)),
+  };
+}
+
+function unitsOn(tower: TowerSlug, floor: number, now: Date): ExploreUnit[] {
+  const t = towerInfo(tower);
+  const biz = sample.businesses.filter((b) => b.tower === tower && b.floor === floor);
+  const vac = sample.spaces.filter((s) => s.tower === tower && s.floor === floor);
+  const res = sample.reserved.filter((r) => r.tower === tower && r.floor === floor);
+
+  const describe = (label: string, id: string | null): ExploreUnit | null => {
+    const b = biz.find((x) => x.unit === label);
+    if (b) {
+      const st = openStatus(b.hours, now);
+      return {
+        label,
+        planId: id,
+        kind: "listed",
+        business: { slug: b.slug, name: b.name, category: categoryName(b.category), band: b.band, open: st.open, status: st.label, hours: hoursSummary(b.hours) },
+      };
+    }
+    const v = vac.find((x) => x.unit === label);
+    if (v) return { label, planId: id, kind: "vacant", areaSqFt: v.areaSqFt };
+    if (res.some((x) => x.unit === label)) return { label, planId: id, kind: "reserved" };
+    return id ? { label, planId: id, kind: "occupied" } : null;
+  };
+
+  if (t.retail) {
+    const labels = [...biz.map((b) => b.unit), ...vac.map((v) => v.unit)];
+    return labels.map((l) => describe(l, null)!).sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true }));
+  }
+  return PLAN_UNITS.map((u) => describe(unitLabel(t.letter, floor, u.id), u.id)!);
+}
+
+/** Everything the Explore campus page shows. */
+export async function getExploreData() {
+  "use cache";
+  cacheLife("minutes");
+  const now = new Date();
+
+  const buildings = sample.towers.map((t) => {
+    const marks = floorMarks(t.slug);
+    const biz = sample.businesses.filter((b) => b.tower === t.slug);
+    const first = Math.min(...marks.listed, ...marks.vacant);
+    return {
+      slug: t.slug,
+      name: t.name,
+      retail: t.type === "retail",
+      sub: t.type === "retail" ? "Ground, first and second floor" : `${t.floorCount} floors · ${PLAN_UNITS.length} units a floor · Lifts 10 to 17`,
+      href: floorHref(t.slug, Number.isFinite(first) ? first : t.type === "retail" ? 0 : 1),
+      floors: floorsOf(t.slug)
+        .reverse()
+        .map((n) => ({ n, listed: marks.listed.has(n), vacant: marks.vacant.has(n) })),
+      listed: biz.length,
+      open: biz.filter((b) => openStatus(b.hours, now).open).length,
+      vacant: sample.spaces.filter((s) => s.tower === t.slug).length,
+    };
+  });
+
+  const places = [
+    ...sample.businesses.map((b) => ({
+      key: b.slug,
+      name: b.name,
+      meta: `${categoryName(b.category)} · ${towerName(b.tower)} · ${floorLabel(b.tower, b.floor)} · ${b.tower === "retail" ? "" : "Unit "}${b.unit}`,
+      tower: b.tower,
+      initial: b.name.charAt(0),
+      band: b.band as Band | "vacant",
+      href: floorHref(b.tower, b.floor, b.unit),
+    })),
+    ...sample.spaces.map((s) => ({
+      key: `space-${s.unit}`,
+      name: `Vacant unit ${s.unit}`,
+      meta: `Vacant · ${s.areaSqFt.toLocaleString("en-IN")} sq ft · ${towerName(s.tower)} · ${floorLabel(s.tower, s.floor)}`,
+      tower: s.tower as TowerSlug,
+      initial: "+",
+      band: "vacant" as const,
+      href: floorHref(s.tower, s.floor, s.unit),
+    })),
+  ];
+
+  return { buildings, places, towers: sample.towers.map((t) => ({ slug: t.slug, name: t.name })) };
+}
+
+export type ExploreData = Awaited<ReturnType<typeof getExploreData>>;
+export type SearchPlace = ExploreData["places"][number];
+
+/** One floor of one building, or null if there is no such floor. */
+export async function getFloorData(building: string, floor: string) {
+  "use cache";
+  cacheLife("minutes");
+
+  const t = sample.towers.find((x) => x.slug === building);
+  if (!t) return null;
+  const n = floorsOf(t.slug).find((f) => floorParam(t.slug, f) === floor);
+  if (n === undefined) return null;
+
+  const units = unitsOn(t.slug, n, new Date());
+  const marks = floorMarks(t.slug);
+  return {
+    tower: towerInfo(t.slug),
+    floor: n,
+    floorName: floorLabel(t.slug, n),
+    units,
+    towers: sample.towers.map((x) => {
+      const m = floorMarks(x.slug);
+      const first = Math.min(...m.listed, ...m.vacant);
+      return { slug: x.slug, name: x.name, href: floorHref(x.slug, Number.isFinite(first) ? first : x.type === "retail" ? 0 : 1) };
+    }),
+    floors: floorsOf(t.slug).map((f) => ({
+      label: t.type === "retail" ? RETAIL_FLOOR_PARAM[f].toUpperCase() : String(f),
+      name: floorLabel(t.slug, f),
+      href: floorHref(t.slug, f),
+      listed: marks.listed.has(f),
+      vacant: marks.vacant.has(f),
+    })),
+  };
+}
+
+export type FloorData = NonNullable<Awaited<ReturnType<typeof getFloorData>>>;

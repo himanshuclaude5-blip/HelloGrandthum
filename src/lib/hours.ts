@@ -59,3 +59,25 @@ export function openStatus(hours: WeeklyHours | null | undefined, at = new Date(
   }
   return { open: false, label: "Closed" };
 }
+
+const WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+const WEEK_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** Weekly hours in a line: "Mon–Sat, 10 AM – 7 PM", "Every day, 9 AM – 8 PM". */
+export function hoursSummary(hours: WeeklyHours | null | undefined) {
+  if (!hours || Object.keys(hours).length === 0) return "Hours not listed";
+  const spanText = (d: (typeof WEEK)[number]) =>
+    (hours[d] ?? []).map(([a, b]) => `${formatTime(a)} – ${formatTime(b)}`).join(", ");
+  const groups: { from: number; to: number; text: string }[] = [];
+  WEEK.forEach((d, i) => {
+    const text = spanText(d);
+    const last = groups[groups.length - 1];
+    if (last && last.text === text && last.to === i - 1) last.to = i;
+    else groups.push({ from: i, to: i, text });
+  });
+  const open = groups.filter((g) => g.text);
+  if (open.length === 1 && open[0].from === 0 && open[0].to === 6) return `Every day, ${open[0].text}`;
+  return open
+    .map((g) => `${g.from === g.to ? WEEK_NAMES[g.from] : `${WEEK_NAMES[g.from]}–${WEEK_NAMES[g.to]}`}, ${g.text}`)
+    .join(" · ");
+}

@@ -37,7 +37,7 @@ export function Hero({ stats, towers }: Props) {
             Find any business, office, or shop across IT Towers 1 to 3 and Retail Spaces.
           </p>
 
-          <form role="search" action="/search" className="mt-8">
+          <form role="search" action="/explore" className="mt-8">
             <div className="flex max-w-[580px] items-center gap-2 rounded-full bg-white py-2 pl-5 pr-2 outline-offset-3 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-mustard/60">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-slate)" strokeWidth="2" strokeLinecap="round">
                 <circle cx="11" cy="11" r="7" />

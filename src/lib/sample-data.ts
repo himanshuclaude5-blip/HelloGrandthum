@@ -5,11 +5,12 @@ import type { WeeklyHours } from "@/db/schema";
 
 export type Band = "mustard" | "forest" | "forest2" | "orange";
 
+// letter: the prefix on unit numbers, as on the Tower B plan ("B-406" = IT Tower 2, floor 4, unit 06).
 export const towers = [
-  { slug: "it-tower-1", name: "IT Tower 1", type: "it", floorCount: 12 },
-  { slug: "it-tower-2", name: "IT Tower 2", type: "it", floorCount: 12 },
-  { slug: "it-tower-3", name: "IT Tower 3", type: "it", floorCount: 12 },
-  { slug: "retail", name: "Retail Spaces", type: "retail", floorCount: 3 },
+  { slug: "it-tower-1", name: "IT Tower 1", type: "it", floorCount: 12, letter: "A" },
+  { slug: "it-tower-2", name: "IT Tower 2", type: "it", floorCount: 12, letter: "B" },
+  { slug: "it-tower-3", name: "IT Tower 3", type: "it", floorCount: 12, letter: "C" },
+  { slug: "retail", name: "Retail Spaces", type: "retail", floorCount: 3, letter: "" },
 ] as const;
 
 export type TowerSlug = (typeof towers)[number]["slug"];
@@ -68,7 +69,7 @@ export type SampleBusiness = {
   category: CategorySlug;
   tower: TowerSlug;
   floor: number; // 0 = ground floor
-  unit: string;
+  unit: string; // "C-510" in the IT towers, "G-04" in Retail Spaces
   hours: WeeklyHours;
   band: Band;
   photo?: { src: string; alt: string };
@@ -76,12 +77,12 @@ export type SampleBusiness = {
 
 export const businesses: SampleBusiness[] = [
   // Offices: IT Towers 1 to 3
-  { slug: "studio-verve-interiors", name: "Studio Verve Interiors", category: "design-and-interiors", tower: "it-tower-3", floor: 5, unit: "510", hours: weekdays("10:00", "19:00"), band: "mustard" },
-  { slug: "codecraft-it-solutions", name: "CodeCraft IT Solutions", category: "it-and-software", tower: "it-tower-2", floor: 4, unit: "406", hours: weekdays("09:30", "19:00", false), band: "forest" },
-  { slug: "mehta-and-associates", name: "Mehta and Associates", category: "accounting-and-tax", tower: "it-tower-1", floor: 2, unit: "204", hours: weekdays("10:00", "18:00"), band: "orange" },
-  { slug: "kavita-rao-advocate", name: "Kavita Rao", category: "legal", tower: "it-tower-1", floor: 3, unit: "302", hours: weekdays("10:00", "17:00"), band: "forest2" },
-  { slug: "skyline-property-advisors", name: "Skyline Property Advisors", category: "property", tower: "it-tower-2", floor: 6, unit: "601", hours: weekdays("10:00", "18:00"), band: "forest" },
-  { slug: "quick-fix-services", name: "Quick Fix Services", category: "home-services", tower: "it-tower-3", floor: 5, unit: "504", hours: everyDay("09:00", "20:00"), band: "mustard" },
+  { slug: "studio-verve-interiors", name: "Studio Verve Interiors", category: "design-and-interiors", tower: "it-tower-3", floor: 5, unit: "C-510", hours: weekdays("10:00", "19:00"), band: "mustard" },
+  { slug: "codecraft-it-solutions", name: "CodeCraft IT Solutions", category: "it-and-software", tower: "it-tower-2", floor: 4, unit: "B-406", hours: weekdays("09:30", "19:00", false), band: "forest" },
+  { slug: "mehta-and-associates", name: "Mehta and Associates", category: "accounting-and-tax", tower: "it-tower-1", floor: 2, unit: "A-204", hours: weekdays("10:00", "18:00"), band: "orange" },
+  { slug: "kavita-rao-advocate", name: "Kavita Rao", category: "legal", tower: "it-tower-1", floor: 3, unit: "A-302", hours: weekdays("10:00", "17:00"), band: "forest2" },
+  { slug: "skyline-property-advisors", name: "Skyline Property Advisors", category: "property", tower: "it-tower-2", floor: 6, unit: "B-601", hours: weekdays("10:00", "18:00"), band: "forest" },
+  { slug: "quick-fix-services", name: "Quick Fix Services", category: "home-services", tower: "it-tower-3", floor: 5, unit: "C-504", hours: everyDay("09:00", "20:00"), band: "mustard" },
   // Retail Spaces
   { slug: "sharma-electronics", name: "Sharma Electronics", category: "electronics", tower: "retail", floor: 0, unit: "G-04", hours: everyDay("10:30", "21:00"), band: "orange", photo: { src: "/photos/electronics.jpg", alt: "Shoppers browsing devices at an electronics counter" } },
   { slug: "greenleaf-clinic", name: "GreenLeaf Clinic", category: "health-and-wellness", tower: "retail", floor: 1, unit: "F-02", hours: weekdays("09:00", "20:00"), band: "forest2", photo: { src: "/photos/clinic.jpg", alt: "Clinic reception desk" } },
@@ -93,11 +94,14 @@ export const businesses: SampleBusiness[] = [
 
 /** Vacant units with a space listing. */
 export const spaces = [
-  { tower: "it-tower-3", floor: 5, unit: "503", areaSqFt: 850 },
-  { tower: "it-tower-2", floor: 9, unit: "903", areaSqFt: 1600 },
-  { tower: "it-tower-1", floor: 7, unit: "710", areaSqFt: 1200 },
+  { tower: "it-tower-3", floor: 5, unit: "C-503", areaSqFt: 850 },
+  { tower: "it-tower-2", floor: 4, unit: "B-403", areaSqFt: 719 },
+  { tower: "it-tower-1", floor: 7, unit: "A-710", areaSqFt: 1200 },
   { tower: "retail", floor: 0, unit: "G-09", areaSqFt: 420 },
 ] as const;
+
+/** Units taken but not open yet. */
+export const reserved = [{ tower: "it-tower-3", floor: 5, unit: "C-505" }] as const;
 
 export const notices = [
   { title: "Lift bank B in IT Tower 3 closed for servicing", body: "From 22 to 24 December, lift bank B is closed for servicing. Use lift bank A beside the main lobby.", type: "maintenance", pinned: true, postedBy: "Grandthum facilities desk", publishAt: "2026-12-19" },
