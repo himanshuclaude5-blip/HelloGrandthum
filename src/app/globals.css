@@ -38,17 +38,6 @@
 
   --radius-card: 24px;
   --radius-panel: 32px;
-
-  --animate-marquee: marquee 48s linear infinite;
-
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
 }
 
 /* Base styles sit in the base layer so Tailwind utilities (text-forest...) override them. */
@@ -111,24 +100,11 @@
   );
 }
 
-/* Auto-sliding rows: pause on hover, focus or the Pause button; still under reduced motion. */
-.marquee-track {
-  animation: var(--animate-marquee);
+/* Auto-sliding rows (see components/auto-row.tsx): a scrollable strip without a visible scrollbar. */
+.auto-row {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
-.marquee-reverse .marquee-track {
-  animation-direction: reverse;
-  animation-duration: 56s;
-}
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track,
-.marquee[data-paused="true"] .marquee-track {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-  .marquee-view {
-    overflow-x: auto !important;
-  }
+.auto-row::-webkit-scrollbar {
+  display: none;
 }
