@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Eyebrow } from "@/components/ui";
+import { TowerSelect } from "@/components/tower-select";
 
 type Props = {
   stats: { verified: number; openNow: number; buildings: number };
@@ -17,12 +18,15 @@ export function Hero({ stats, towers }: Props) {
 
   return (
     <section className="bg-cream px-3 pt-6 md:px-8">
-      <div className="dk relative mx-auto flex max-w-[1376px] flex-wrap items-center gap-12 overflow-hidden rounded-panel bg-forest px-6 pb-16 pt-14 text-cream md:px-[max(24px,7%)] md:pb-24 md:pt-22 lg:gap-20">
-        <svg aria-hidden="true" width="280" height="280" viewBox="0 0 280 280" className="absolute -right-18 -top-18 opacity-90">
-          {[139, 96, 52].map((r) => (
-            <circle key={r} cx="140" cy="140" r={r} fill="none" stroke="var(--color-forest-2)" strokeWidth="2" />
-          ))}
-        </svg>
+      <div className="dk relative mx-auto flex max-w-[1376px] flex-wrap items-center gap-12 overflow-x-clip rounded-panel bg-forest px-6 pb-16 pt-14 text-cream md:px-[max(24px,7%)] md:pb-24 md:pt-22 lg:gap-20">
+        {/* Clipped separately so the Tower dropdown can open past the panel's bottom edge. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-panel">
+          <svg width="280" height="280" viewBox="0 0 280 280" className="absolute -right-18 -top-18 opacity-90">
+            {[139, 96, 52].map((r) => (
+              <circle key={r} cx="140" cy="140" r={r} fill="none" stroke="var(--color-forest-2)" strokeWidth="2" />
+            ))}
+          </svg>
+        </div>
 
         <div className="relative min-w-0 flex-[3_1_520px]">
           <Eyebrow className="text-mustard">Grandthum · Greater Noida West</Eyebrow>
@@ -34,7 +38,7 @@ export function Hero({ stats, towers }: Props) {
           </p>
 
           <form role="search" action="/search" className="mt-8">
-            <div className="flex max-w-[580px] items-center gap-2 rounded-full bg-white py-2 pl-5 pr-2">
+            <div className="flex max-w-[580px] items-center gap-2 rounded-full bg-white py-2 pl-5 pr-2 outline-offset-3 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-mustard/60">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-slate)" strokeWidth="2" strokeLinecap="round">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
@@ -45,7 +49,7 @@ export function Hero({ stats, towers }: Props) {
                 name="q"
                 type="search"
                 placeholder="Search businesses, offices, or shops"
-                className="min-w-0 flex-1 bg-transparent px-1 py-3 text-base text-forest outline-offset-4 placeholder:text-slate"
+                className="min-w-0 flex-1 bg-transparent px-1 py-3 text-base text-forest placeholder:text-slate focus:outline-none focus-visible:outline-none"
               />
               <button type="submit" className="cursor-pointer rounded-full bg-orange px-5 py-4 text-base font-semibold text-white hover:bg-orange-dark md:px-7">
                 Search
@@ -53,27 +57,17 @@ export function Hero({ stats, towers }: Props) {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-3">
-              <label className={`${chip} relative border-sage text-cream`}>
-                <span className="sr-only">Tower</span>
-                <select
-                  name="tower"
-                  defaultValue=""
-                  className="cursor-pointer appearance-none bg-transparent pr-5 text-cream [&>option]:text-forest"
-                >
-                  <option value="">Tower</option>
-                  {towers.map((t) => (
-                    <option key={t.slug} value={t.slug}>{t.name}</option>
-                  ))}
-                </select>
-                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="pointer-events-none absolute right-4">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </label>
+              <TowerSelect
+                name="tower"
+                label="Tower"
+                placeholder="Tower"
+                options={towers.map((t) => ({ value: t.slug, label: t.name }))}
+              />
               <button
                 type="button"
                 aria-pressed={openNow}
                 onClick={() => setOpenNow((v) => !v)}
-                className={`${chip} font-medium ${openNow ? "border-mustard bg-mustard text-forest" : "border-sage bg-transparent text-cream"}`}
+                className={`${chip} font-medium outline-offset-3 focus-visible:outline-2 focus-visible:outline-mustard/60 ${openNow ? "border-mustard bg-mustard text-forest" : "border-sage bg-transparent text-cream"}`}
               >
                 <span aria-hidden="true" className="size-2 rounded-full bg-mint" />
                 Open now

@@ -54,7 +54,7 @@
 /* Base styles sit in the base layer so Tailwind utilities (text-forest...) override them. */
 @layer base {
   html {
-    scroll-padding-top: 88px;
+    scroll-padding-top: 0;
   }
 
   body {
