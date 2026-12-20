@@ -15,7 +15,7 @@ Build what the design shows. When the design and this file disagree, ask.
 ## Rules
 
 - **Never `git push` without asking the user first and getting a yes.** Local commits are fine.
-- Never add Claude as a co-author or contributor: no `Co-Authored-By: Claude` lines in commits or PRs.
+- Claude may be credited as a contributor (the `Co-Authored-By: Claude` line in commits is fine), but is never added as a collaborator on the GitHub repository.
 - Never commit secrets. Keys live in `.env.local` (git-ignored); `.env.example` lists the names only.
 - Roles are checked in server code on every request, not only hidden in the UI. Every admin decision writes to the audit log.
 - Use the design tokens in `src/app/globals.css` (`bg-forest`, `text-orange`, `font-serif`, `text-display`...). No raw hex colours in components.
