@@ -30,6 +30,7 @@ export const categories = [
   { slug: "beauty", name: "Beauty", kind: "retail" },
   { slug: "fashion", name: "Fashion", kind: "retail" },
   { slug: "electronics", name: "Electronics", kind: "retail" },
+  { slug: "logistics", name: "Logistics", kind: "office" },
 ] as const;
 
 export type CategorySlug = (typeof categories)[number]["slug"];
@@ -82,6 +83,8 @@ export const businesses: SampleBusiness[] = [
   { slug: "mehta-and-associates", name: "Mehta and Associates", category: "accounting-and-tax", tower: "it-tower-1", floor: 2, unit: "A-204", hours: weekdays("10:00", "18:00"), band: "orange" },
   { slug: "kavita-rao-advocate", name: "Kavita Rao", category: "legal", tower: "it-tower-1", floor: 3, unit: "A-302", hours: weekdays("10:00", "17:00"), band: "forest2" },
   { slug: "skyline-property-advisors", name: "Skyline Property Advisors", category: "property", tower: "it-tower-2", floor: 6, unit: "B-601", hours: weekdays("10:00", "18:00"), band: "forest" },
+  // From the campus directory, not claimed by its owner yet: shows the thin profile.
+  { slug: "northline-logistics", name: "Northline Logistics", category: "logistics", tower: "it-tower-2", floor: 4, unit: "B-412", hours: {}, band: "forest2" },
   { slug: "quick-fix-services", name: "Quick Fix Services", category: "home-services", tower: "it-tower-3", floor: 5, unit: "C-504", hours: everyDay("09:00", "20:00"), band: "mustard" },
   // Retail Spaces
   { slug: "sharma-electronics", name: "Sharma Electronics", category: "electronics", tower: "retail", floor: 0, unit: "G-04", hours: everyDay("10:30", "21:00"), band: "orange", photo: { src: "/photos/electronics.jpg", alt: "Shoppers browsing devices at an electronics counter" } },

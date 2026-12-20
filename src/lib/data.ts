@@ -2,9 +2,10 @@
 // connected; when it is, replace the internals of these functions, not their callers.
 import "server-only";
 import { cacheLife } from "next/cache";
-import { hoursSummary, openStatus } from "@/lib/hours";
-import { PLAN_UNITS, unitLabel } from "@/lib/floor-plan";
+import { hoursSummary, openStatus, weekHours } from "@/lib/hours";
+import { PLAN_UNITS, planId, routeTo, unitLabel } from "@/lib/floor-plan";
 import * as sample from "@/lib/sample-data";
+import { profiles } from "@/lib/sample-profiles";
 import type { Band, TowerSlug } from "@/lib/sample-data";
 
 import type { JobTypeKey } from "@/lib/labels";
@@ -68,7 +69,10 @@ export async function getHomeData() {
   cacheLife("minutes");
 
   const now = new Date();
-  const withStatus = sample.businesses.map((b) => ({ ...b, ...openStatus(b.hours, now) }));
+  // Unclaimed directory entries have a profile page but are not promoted on the home page.
+  const withStatus = sample.businesses
+    .filter((b) => profiles[b.slug]?.claimed !== false)
+    .map((b) => ({ ...b, ...openStatus(b.hours, now) }));
   const bySlug = new Map(withStatus.map((b) => [b.slug, b]));
 
   const offices: OfficeCard[] = withStatus
@@ -323,3 +327,118 @@ export async function getFloorData(building: string, floor: string) {
 }
 
 export type FloorData = NonNullable<Awaited<ReturnType<typeof getFloorData>>>;
+
+// ---------- Business profile ----------
+
+const monthFmt = (ym: string) => dateFmt(`${ym}-15T12:00:00+05:30`, { month: "short", year: "numeric" });
+
+/** Every business with a profile page, for static pages. */
+export function allProfileSlugs() {
+  return sample.businesses.map((b) => ({ slug: b.slug }));
+}
+
+/** Everything a business profile shows, or null if there is no such business. */
+export async function getProfile(slug: string) {
+  "use cache";
+  cacheLife("minutes");
+
+  const b = sample.businesses.find((x) => x.slug === slug);
+  if (!b) return null;
+  const p = profiles[b.slug] ?? { claimed: false, phone: "" };
+  const now = new Date();
+  const t = towerInfo(b.tower);
+  const floorName = floorLabel(b.tower, b.floor);
+  const status = openStatus(b.hours, now);
+  const hasHours = Object.keys(b.hours).length > 0;
+
+  // Directions and the small plan, matching the Explore floor page word for word.
+  const id = t.retail ? null : planId(b.unit, t.letter, b.floor);
+  const geo = id ? PLAN_UNITS.find((u) => u.id === id)! : null;
+  const route = geo ? routeTo(geo, b.unit) : null;
+  const steps = route
+    ? [
+        `Enter ${t.name} at the main lobby and take a passenger lift (10 to 17) to floor ${b.floor}.`,
+        `Leave the lift lobby by the ${route.corridor} corridor.`,
+        route.lastStep,
+      ]
+    : [
+        "Enter Retail Spaces from the plaza.",
+        b.floor === 0 ? "Stay on the ground floor." : `Take the lift or stairs to the ${floorName.toLowerCase()}.`,
+        `Look for unit ${b.unit}.`,
+      ];
+
+  // Up to three neighbours: listed businesses first, then vacant and reserved units.
+  const rank = { listed: 0, vacant: 1, reserved: 2, occupied: 3 } as const;
+  const near = unitsOn(b.tower, b.floor, now)
+    .filter((u) => u.label !== b.unit && u.kind !== "occupied")
+    .sort((x, y) => rank[x.kind] - rank[y.kind])
+    .slice(0, 3)
+    .map((u) => ({
+      label: u.label,
+      kind: u.kind,
+      title: u.business ? u.business.name : u.kind === "vacant" ? `${u.label} is vacant` : `${u.label} is reserved`,
+      meta: u.business
+        ? `${u.business.category} · ${u.label}`
+        : u.kind === "vacant"
+          ? `${u.areaSqFt?.toLocaleString("en-IN")} sq ft · see it on the plan`
+          : "Taken, opening soon",
+      href: u.business ? `/b/${u.business.slug}` : floorHref(b.tower, b.floor, u.label),
+    }));
+
+  const topics = [...new Set([...(p.topics ?? []).slice(0, 1), ...(p.services ?? []).map((v) => v.title), ...(p.topics ?? []).slice(1)])];
+  const [emailUser, emailDomain] = p.email ? p.email.split("@") : [];
+
+  return {
+    slug: b.slug,
+    name: b.name,
+    initial: b.name.charAt(0),
+    band: b.band,
+    category: categoryName(b.category),
+    tower: { slug: t.slug, name: t.name, retail: t.retail },
+    floor: b.floor,
+    floorName,
+    floorHref: floorHref(b.tower, b.floor),
+    unit: b.unit,
+    unitHref: floorHref(b.tower, b.floor, b.unit),
+    address: `${t.retail ? "" : "Unit "}${b.unit}, ${floorName}, ${t.name}, Grandthum, Greater Noida West, Uttar Pradesh`,
+    claimed: p.claimed,
+    tagline: p.tagline ?? null,
+    about: p.about ?? `${b.name} is in unit ${b.unit} on ${t.retail ? `the ${floorName.toLowerCase()}` : `floor ${b.floor}`} of ${t.name}. The business hasn\u2019t added a description yet.`,
+    status,
+    hoursLine: hasHours ? hoursSummary(b.hours) : null,
+    week: hasHours ? weekHours(b.hours, now) : null,
+    rawHours: b.hours,
+    verified: p.verifiedOn ? `Business verified · ${monthFmt(p.verifiedOn)}` : null,
+    verifyNote: p.verifiedOn
+      ? `Grandthum checked this business${p.credentials?.length ? "\u2019s registration" : ""} and its unit in ${t.name} in ${monthFmt(p.verifiedOn)}.`
+      : "Listed from the campus directory. Grandthum hasn\u2019t verified this business yet.",
+    reply: p.replyHours ? `Usually replies within ${p.replyHours} hours` : null,
+    photo: p.photo ?? b.photo ?? null,
+    stats: p.stats ?? null,
+    credentials: p.credentials?.map((c) => ({ ...c, checked: `Checked · ${monthFmt(c.checkedOn)}` })) ?? null,
+    services: p.services ?? null,
+    work: p.work ?? null,
+    offers: sample.offers
+      .filter((o) => o.business === b.slug)
+      .map((o) => ({ title: o.title, ends: `Ends ${dateFmt(o.endsOn, { day: "numeric", month: "short" })}` })),
+    jobs: sample.jobs
+      .filter((j) => j.business === b.slug)
+      .map((j) => ({
+        title: j.title,
+        meta: [j.workPattern, j.pay ?? "Pay not listed", `Apply by ${dateFmt(j.applyBy, { day: "numeric", month: "short" })}`].join(" · "),
+      })),
+    contact: {
+      phone: p.phone || null,
+      tel: p.phone ? `tel:${p.phone.replace(/\s/g, "")}` : null,
+      whatsapp: p.phone && p.whatsapp ? `https://wa.me/${p.phone.replace(/\D/g, "")}` : null,
+      email: emailUser ? { user: emailUser, domain: emailDomain } : null,
+    },
+    primary: p.primary ?? "Send an inquiry",
+    topics: topics.length ? topics : ["General question"],
+    plan: geo && route ? { unit: geo, segments: route.segments } : null,
+    steps,
+    near,
+  };
+}
+
+export type Profile = NonNullable<Awaited<ReturnType<typeof getProfile>>>;

@@ -176,3 +176,10 @@
 .art-paused .art-traffic {
   animation-play-state: paused;
 }
+
+/* Business profile: keep the footer clear of the pinned contact bar on phones. */
+@media (width < 48rem) {
+  body:has([data-mobile-bar]) {
+    padding-bottom: 76px;
+  }
+}

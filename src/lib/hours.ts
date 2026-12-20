@@ -81,3 +81,15 @@ export function hoursSummary(hours: WeeklyHours | null | undefined) {
     .map((g) => `${g.from === g.to ? WEEK_NAMES[g.from] : `${WEEK_NAMES[g.from]}–${WEEK_NAMES[g.to]}`}, ${g.text}`)
     .join(" · ");
 }
+
+const WEEK_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/** One row a day from Monday, with today marked on the campus clock. */
+export function weekHours(hours: WeeklyHours | null | undefined, at = new Date()) {
+  const today = (campusClock(at).day + 6) % 7; // Sunday-first → Monday-first
+  return WEEK.map((d, i) => ({
+    day: WEEK_FULL[i],
+    hours: (hours?.[d] ?? []).map(([a, b]) => `${formatTime(a)} – ${formatTime(b)}`).join(", ") || "Closed",
+    today: i === today,
+  }));
+}

@@ -36,7 +36,7 @@ Build what the design shows. When the design and this file disagree, ask.
 
 - `src/app/` routes. `src/components/` shared components. `src/components/home/` home sections.
 - `src/lib/data.ts` is the only place pages get data from. It returns sample data until the database is connected; swap its internals, not its callers.
-- `public/photos/` sample retail photos (Unsplash licence). Replace with real shopfront photos before launch.
+- `public/photos/` sample shop and office photos (Unsplash licence). Replace with the businesses' own photos before launch.
 
 ## Commands
 
