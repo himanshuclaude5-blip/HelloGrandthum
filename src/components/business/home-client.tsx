@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { createContext, useContext, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { MemberBusiness, MembersHome } from "@/lib/data";
 import type { PostKind } from "@/lib/members-sample";
 import { BAND_TILE } from "@/components/ui";
@@ -9,7 +9,7 @@ import { BAND_TILE } from "@/components/ui";
 const KINDS: { id: PostKind; label: string; tag: string; action: string; hint: string; done: string }[] = [
   { id: "need", label: "Need", tag: "bg-peach text-orange-dark", action: "I can help", hint: "What do you need? Like: a caterer for 30 people on Friday", done: "They\u2019ll see you can help" },
   { id: "offer", label: "Offer", tag: "bg-leaf text-success", action: "I\u2019m interested", hint: "What are you offering? Like: 10% off for members", done: "They\u2019ll see you\u2019re interested" },
-  { id: "free", label: "For sale or free", tag: "bg-butter text-ochre", action: "I\u2019d like it", hint: "What is it? Like: a spare printer, free", done: "They\u2019ll see you\u2019d like it" },
+  { id: "free", label: "Give", tag: "bg-butter text-ochre", action: "I\u2019d like it", hint: "What are you giving away? Like: a spare printer", done: "They\u2019ll see you\u2019d like it" },
   { id: "lost", label: "Lost and found", tag: "bg-sky text-navy", action: "It\u2019s mine", hint: "What did you lose or find, and where?", done: "They\u2019ll get in touch" },
 ];
 const kind = (id: PostKind) => KINDS.find((k) => k.id === id)!;
@@ -20,40 +20,162 @@ const chip = (on: boolean) =>
   }`;
 
 type Post = MembersHome["posts"][number];
+type Filter = PostKind | "all";
 
-/** Asks and offers: post, filter, answer and report. Posts are kept on this page only until the database is connected. */
-export function Board({ posts: initial, me }: { posts: Post[]; me: MemberBusiness }) {
+type BoardState = { posts: Post[]; filter: Filter; setFilter: (f: Filter) => void; status: string; add: (p: Post) => void; me: MemberBusiness };
+const BoardContext = createContext<BoardState | null>(null);
+
+function useBoard() {
+  const board = useContext(BoardContext);
+  if (!board) throw new Error("Wrap the members\u2019 home in <BoardProvider>.");
+  return board;
+}
+
+/**
+ * Holds the board's posts, so the New post button beside the greeting and the board below share them.
+ * Posts are kept on this page only until the database is connected.
+ */
+export function BoardProvider({ posts: initial, me, children }: { posts: Post[]; me: MemberBusiness; children: ReactNode }) {
   const [posts, setPosts] = useState(initial);
-  const [filter, setFilter] = useState<PostKind | "all">("all");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [status, setStatus] = useState("");
+  const add = (p: Post) => {
+    setPosts((all) => [p, ...all]);
+    setFilter("all");
+    setStatus("Posted. It\u2019s at the top of the board for 7 days.");
+  };
+  return <BoardContext value={{ posts, filter, setFilter, status, add, me }}>{children}</BoardContext>;
+}
+
+/** The New post button, and the small form it opens in a dialog. */
+export function NewPost() {
+  const { add, me } = useBoard();
+  const dialog = useRef<HTMLDialogElement>(null);
   const [k, setK] = useState<PostKind>("need");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [tried, setTried] = useState(false);
-  const [posted, setPosted] = useState(false);
-  const [answered, setAnswered] = useState<Set<string>>(new Set());
-  const [reported, setReported] = useState<Set<string>>(new Set());
-
   const err = tried && !title.trim();
-  const shown = posts.filter((p) => filter === "all" || p.kind === filter);
+
+  function reset() {
+    setK("need");
+    setTitle("");
+    setBody("");
+    setTried(false);
+  }
 
   function post(e: FormEvent) {
     e.preventDefault();
     if (!title.trim()) {
       setTried(true);
-      setPosted(false);
       document.getElementById("p-title")?.focus();
       return;
     }
     // TODO when the database is connected: save the post, expire it after 7 days, notify the digest.
-    const mine: Post = { id: `new-${Date.now()}`, kind: k, business: me.slug, ago: "Just now", title: title.trim(), body: body.trim(), replies: "No replies yet", daysLeft: 7, by: me, mine: true };
-    setPosts([mine, ...posts]);
-    setTitle("");
-    setBody("");
-    setTried(false);
-    setPosted(true);
-    setFilter("all");
+    add({ id: `new-${Date.now()}`, kind: k, business: me.slug, ago: "Just now", title: title.trim(), body: body.trim(), replies: "No replies yet", daysLeft: 7, by: me, mine: true });
+    dialog.current?.close();
   }
 
+  return (
+    <>
+      <div className="ml-auto flex flex-col items-end gap-1">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-describedby="np-desc"
+          onClick={() => dialog.current?.showModal()}
+          className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-orange px-5.5 font-semibold text-white hover:bg-orange-dark"
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          New post
+        </button>
+        <p id="np-desc" className="text-right text-[13px] text-slate">
+          Need, offer, give or lost and found
+        </p>
+      </div>
+
+      <dialog
+        ref={dialog}
+        aria-labelledby="np-h"
+        onClose={reset}
+        onClick={(e) => {
+          // A click on the dimmed backdrop lands on the dialog itself: close it.
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+        className="m-auto w-[calc(100%-2rem)] max-w-[480px] rounded-card bg-white p-0 text-forest shadow-[0_18px_48px_rgb(18_48_42/0.28)] backdrop:bg-forest/55"
+      >
+        <form onSubmit={post} noValidate className="px-5 pb-5.5 pt-4.5 sm:px-6">
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="np-h" className="font-serif text-title-sm font-semibold">
+              New post
+            </h2>
+            <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="-mr-2.5 grid size-11 cursor-pointer place-items-center rounded-full text-slate hover:bg-sand hover:text-forest">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <fieldset className="mt-2">
+            <legend className="sr-only">Type of post</legend>
+            <div className="flex flex-wrap gap-2">
+              {KINDS.map((x) => (
+                <label
+                  key={x.id}
+                  className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] px-3.5 text-sm has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest ${
+                    k === x.id ? `${x.tag} border-current font-semibold` : "border-line-strong bg-white text-slate hover:border-forest"
+                  }`}
+                >
+                  <input type="radio" name="kind" value={x.id} checked={k === x.id} onChange={() => setK(x.id)} className="sr-only" />
+                  {x.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label htmlFor="p-title" className="mt-4 block text-sm font-semibold">
+            {k === "lost" ? "What happened" : "Title"}
+          </label>
+          <input
+            id="p-title"
+            value={title}
+            maxLength={120}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={kind(k).hint}
+            aria-invalid={err}
+            aria-describedby={err ? "p-title-error" : undefined}
+            className={`mt-1.5 block min-h-12 w-full rounded-xl border-[1.5px] bg-white px-3.5 text-base placeholder:text-slate/70 ${err ? "border-orange shadow-[0_0_0_2px_#F2A27C]" : "border-line-strong"}`}
+          />
+          {err && (
+            <p id="p-title-error" className="mt-1.5 text-sm font-semibold text-orange-dark">
+              Write a short title so neighbours know what it&rsquo;s about.
+            </p>
+          )}
+          <label htmlFor="p-body" className="mt-3.5 block text-sm font-semibold">
+            Details <span className="font-normal text-slate">(optional)</span>
+          </label>
+          <textarea id="p-body" rows={3} maxLength={600} value={body} onChange={(e) => setBody(e.target.value)} className="mt-1.5 block w-full resize-y rounded-xl border-[1.5px] border-line-strong bg-white px-3.5 py-2.5 text-base" />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm text-slate">
+              Posts as {me.name} · {me.unit}
+            </span>
+            <button type="submit" className="inline-flex min-h-12 cursor-pointer items-center rounded-full bg-orange px-6 font-semibold text-white hover:bg-orange-dark">
+              Post
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
+}
+
+/** Asks and offers: filter, answer and report. New posts come from the New post button. */
+export function Board() {
+  const { posts, filter, setFilter, status } = useBoard();
+  const [answered, setAnswered] = useState<Set<string>>(new Set());
+  const [reported, setReported] = useState<Set<string>>(new Set());
+
+  const shown = posts.filter((p) => filter === "all" || p.kind === filter);
   const add = (set: Set<string>, id: string) => new Set(set).add(id);
 
   return (
@@ -65,62 +187,11 @@ export function Board({ posts: initial, me }: { posts: Post[]; me: MemberBusines
         <span className="text-sm text-slate">Posts leave the board after 7 days</span>
       </div>
 
-      <form onSubmit={post} noValidate aria-labelledby="cmp-h" className="mt-4.5 rounded-card border-[1.5px] border-line-strong bg-white px-5 py-5.5 shadow-[0_6px_18px_rgb(18_48_42/0.08)] sm:px-6">
-        <h3 id="cmp-h" className="text-[17px] font-semibold">
-          Post to the board
-        </h3>
-        <fieldset className="mt-3">
-          <legend className="sr-only">Type of post</legend>
-          <div className="flex flex-wrap gap-2">
-            {KINDS.map((x) => (
-              <label
-                key={x.id}
-                className={`inline-flex min-h-10 cursor-pointer items-center rounded-full border-[1.5px] px-3.5 text-sm has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest ${
-                  k === x.id ? `${x.tag} border-current font-semibold` : "border-line-strong bg-white text-slate hover:border-forest"
-                }`}
-              >
-                <input type="radio" name="kind" value={x.id} checked={k === x.id} onChange={() => { setK(x.id); setPosted(false); }} className="sr-only" />
-                {x.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <label htmlFor="p-title" className="mt-4 block text-sm font-semibold">
-          {k === "lost" ? "What happened" : "Title"}
-        </label>
-        <input
-          id="p-title"
-          value={title}
-          maxLength={120}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder={kind(k).hint}
-          aria-invalid={err}
-          aria-describedby={err ? "p-title-error" : undefined}
-          className={`mt-1.5 block min-h-12 w-full rounded-xl border-[1.5px] bg-white px-3.5 text-base placeholder:text-slate/70 ${err ? "border-orange shadow-[0_0_0_2px_#F2A27C]" : "border-line-strong"}`}
-        />
-        {err && (
-          <p id="p-title-error" className="mt-1.5 text-sm font-semibold text-orange-dark">
-            Write a short title so neighbours know what it&rsquo;s about.
-          </p>
-        )}
-        <label htmlFor="p-body" className="mt-3.5 block text-sm font-semibold">
-          Details <span className="font-normal text-slate">(optional)</span>
-        </label>
-        <textarea id="p-body" rows={2} maxLength={600} value={body} onChange={(e) => setBody(e.target.value)} className="mt-1.5 block w-full resize-y rounded-xl border-[1.5px] border-line-strong bg-white px-3.5 py-2.5 text-base" />
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-slate">
-            Posts as {me.name} · {me.unit}
-          </span>
-          <button type="submit" className="inline-flex min-h-12 cursor-pointer items-center rounded-full bg-orange px-6 font-semibold text-white hover:bg-orange-dark">
-            Post
-          </button>
-        </div>
-        <p role="status" className="text-sm font-semibold text-success empty:hidden">
-          {posted ? "Posted. It\u2019s at the top of the board for 7 days." : ""}
-        </p>
-      </form>
+      <p role="status" className="mt-3 text-sm font-semibold text-success empty:hidden">
+        {status}
+      </p>
 
-      <div role="group" aria-label="Filter the board" className="mt-5.5 flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter the board" className="mt-4 flex flex-wrap gap-2">
         {(["all", ...KINDS.map((x) => x.id)] as const).map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={chip(filter === f)}>
             {f === "all" ? "All" : kind(f).label}
@@ -131,7 +202,7 @@ export function Board({ posts: initial, me }: { posts: Post[]; me: MemberBusines
 
       {shown.length === 0 ? (
         <p className="mt-4 rounded-card border-[1.5px] border-dashed border-line-strong px-6 py-8 text-center text-[15px] text-slate">
-          Nothing here this week. Be the first to post.
+          Nothing here this week. Use New post to add one.
         </p>
       ) : (
         <ul className="mt-4 grid gap-3.5">

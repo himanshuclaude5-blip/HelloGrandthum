@@ -494,11 +494,6 @@ export async function getMembersHome(viewer: string) {
   "use cache";
   cacheLife("minutes");
 
-  const notices = [...sample.notices]
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned))
-    .slice(0, 2)
-    .map((n) => ({ title: n.title, body: n.body, pinned: n.pinned, postedBy: n.postedBy, posted: dateFmt(n.publishAt, { day: "numeric", month: "short" }) }));
-
   const posts = members.boardPosts.map((p, i) => ({ id: `p${i}`, ...p, body: p.body ?? "", by: memberCard(p.business), mine: p.business === viewer }));
 
   const events = members.memberEvents.map((e, i) => ({
@@ -516,12 +511,7 @@ export async function getMembersHome(viewer: string) {
     .filter((s) => s !== viewer)
     .map((s) => ({ ...memberCard(s), keywords: members.directoryKeywords[s] ?? "", joined: s === members.recentlyJoined[0] }));
 
-  const next = members.myBookings.find((b) => b.day === 0);
-  const nextRoom = next ? members.rooms.find((r) => r.id === next.room)!.name : null;
-
   return {
-    notices,
-    noticeCount: sample.notices.length,
     posts,
     events,
     directory,
@@ -530,18 +520,11 @@ export async function getMembersHome(viewer: string) {
     hour: Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date())),
     summary: {
       inquiries: members.insights.inquiries.filter((q) => q.unread).length,
-      booking: next && nextRoom ? `${nextRoom} · today ${hourLabel(next.start)}` : null,
       passed: members.passedToMe.length,
     },
   };
 }
 export type MembersHome = Awaited<ReturnType<typeof getMembersHome>>;
-
-/** "3 pm", "12 pm", "9 am" */
-export function hourLabel(h: number) {
-  const hh = h % 12 === 0 ? 12 : h % 12;
-  return `${hh} ${h < 12 ? "am" : "pm"}`;
-}
 
 /** Insights for the signed-in business: monthly counts and where views come from. */
 export async function getMemberInsights() {
@@ -595,31 +578,3 @@ export async function getHiring(viewer: string) {
 }
 export type HiringData = Awaited<ReturnType<typeof getHiring>>;
 
-/** Rooms, the next 7 days and who has each hour. Cached briefly so past hours stay right. */
-export async function getBookings() {
-  "use cache";
-  cacheLife("minutes");
-
-  const now = new Date();
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-      .formatToParts(now)
-      .map((p) => [p.type, p.value]),
-  );
-  const nowHour = Number(parts.hour) + Number(parts.minute) / 60;
-  const base = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), 6, 30); // noon in India
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const iso = new Date(base + i * 86_400_000).toISOString();
-    return {
-      short: i === 0 ? "TODAY" : dateFmt(iso, { weekday: "short" }).toUpperCase(),
-      num: dateFmt(iso, { day: "numeric" }),
-      long: dateFmt(iso, { weekday: "long", day: "numeric", month: "long" }),
-      brief: i === 0 ? "Today" : dateFmt(iso, { weekday: "long", day: "numeric", month: "short" }),
-    };
-  });
-  const taken = members.rooms.map((_, r) =>
-    days.map((__, d) => Object.fromEntries(Object.entries(members.sampleTaken(r, d)).map(([h, slug]) => [h, memberCard(slug).name]))),
-  );
-  return { rooms: members.rooms, days, taken, mine: members.myBookings, nowHour, rules: members.BOOKING_RULES };
-}
-export type BookingsData = Awaited<ReturnType<typeof getBookings>>;

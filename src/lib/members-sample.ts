@@ -53,38 +53,6 @@ export const memberEvents = [
   { title: "GST filing basics, a talk by Mehta and Associates", startsAt: "2027-01-06T17:00:00+05:30", place: "Meeting room B, IT Tower 3", going: 11, mine: true },
 ];
 
-export const rooms = [
-  { id: "room-a", name: "Meeting room A", where: "IT Tower 1 · floor 1", seats: "8 seats", kit: "TV screen" },
-  { id: "room-b", name: "Meeting room B", where: "IT Tower 3 · floor 1", seats: "12 seats", kit: "Video calls" },
-  { id: "terrace", name: "Terrace", where: "IT Tower 2 · roof", seats: "Up to 40", kit: "Open air" },
-  { id: "hall", name: "Event hall", where: "Retail Spaces · floor 2", seats: "Up to 80", kit: "Sound system" },
-];
-
-export const BOOKING_RULES = { firstHour: 9, lastHour: 19, maxHours: 3, daysAhead: 14, perWeek: 4, cancelBeforeMinutes: 60 };
-
-/** The signed-in business's bookings: day 0 is today. */
-export const myBookings = [
-  { room: "room-a", day: 0, start: 15, hours: 1 },
-  { room: "terrace", day: 4, start: 17, hours: 2 },
-];
-
-const bookers = ["codecraft-it-solutions", "mehta-and-associates", "skyline-property-advisors", "kavita-rao-advocate", "corner-cafe", "studio-salon"];
-
-/** Other members' bookings, made up from the room and the day so every day looks different. */
-export function sampleTaken(roomIndex: number, day: number) {
-  const taken: Record<number, string> = {};
-  const seed = roomIndex * 7 + day;
-  ([[11, 2], [14, 1], [16, 1], [10, 1], [17, 2]] as const).forEach(([h, n], i) => {
-    if ((seed + i) % 3 !== 0) for (let k = 0; k < n; k++) taken[h + k] = bookers[(seed + i) % bookers.length];
-  });
-  if (roomIndex === 0 && day === 0) {
-    delete taken[13];
-    delete taken[14];
-    taken[16] = "codecraft-it-solutions";
-  }
-  return taken;
-}
-
 export const jobDetails: Record<string, { hours: string; posted: string; isPublic: boolean; referrals?: number }> = {
   "studio-verve-interiors": { hours: "Mon to Sat, 10 am to 7 pm", posted: "Posted 5 days ago", isPublic: true, referrals: 2 },
   "codecraft-it-solutions": { hours: "Mon to Fri, hybrid", posted: "Posted a week ago", isPublic: true },

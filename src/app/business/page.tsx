@@ -8,7 +8,7 @@ import { getClaimList } from "@/lib/data";
 export const metadata: Metadata = {
   title: "For Businesses: sign in or register",
   description:
-    "The members-only network for the offices and shops at Grandthum: building notices, room bookings, shared hiring, your listing and its insights.",
+    "The members-only network for the offices and shops at Grandthum: building notices, asks and offers, shared hiring, your listing and its insights.",
   alternates: { canonical: "/business" },
 };
 
@@ -21,7 +21,6 @@ const Check = () => (
 const FEATURES: { title: string; body: string; icon: ReactNode }[] = [
   { title: "Building notices", body: "Lift servicing, power and water shutdowns, fire drills and parking changes. Pinned, and never lost in chat.", icon: <path d="M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 0 1 0 6" /> },
   { title: "Asks and offers", body: "Find a CA, a caterer or a courier next door. Share deals for neighbours, spare furniture and lost keys.", icon: <path d="M7 7h11l-3-3M17 17H6l3 3" /> },
-  { title: "Room booking", body: "Book the shared meeting rooms, terrace and event hall. See what\u2019s free and get a reminder before you start.", icon: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></> },
   { title: "Shared hiring", body: "Post jobs, internships and part-time roles. Pass a good candidate you couldn\u2019t hire to a business that can.", icon: <><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11h6M19 8v6" /></> },
   { title: "Your listing and inquiries", body: "Edit your public profile, hours, photos, offers and jobs. Read every inquiry visitors send you.", icon: <path d="M4 6h16v10H8l-4 4z" /> },
   { title: "Insights", body: "How many people viewed your profile, tapped Call or WhatsApp, and sent an inquiry, month by month.", icon: <path d="M5 20V12M12 20V5M19 20v-9" /> },
@@ -30,7 +29,7 @@ const FEATURES: { title: string; body: string; icon: ReactNode }[] = [
 const STEPS = [
   { title: "Find your listing", body: "Search by name or unit. If you\u2019re not listed, add your business in a minute." },
   { title: "Show you\u2019re in the unit", body: "Upload your rent agreement or GST certificate. We check it within 2 working days, then delete the file." },
-  { title: "Invite your team", body: "Staff can post and book rooms. Only the owner edits the listing and sees insights." },
+  { title: "Invite your team", body: "Staff can post on the board and share candidates. Only the owner edits the listing and sees insights." },
 ];
 
 export default async function BusinessAccessPage() {
@@ -135,7 +134,7 @@ export default async function BusinessAccessPage() {
             </p>
             <ul className="mt-2.5 list-disc pl-4.5 text-[15px] leading-loose">
               <li>Notices, asks and offers, replies</li>
-              <li>Room bookings and candidates passed on</li>
+              <li>Candidates passed on to you</li>
               <li>Your inquiries and insights (owner only)</li>
             </ul>
           </div>

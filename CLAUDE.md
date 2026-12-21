@@ -36,7 +36,7 @@ Build what the design shows. When the design and this file disagree, ask.
 
 - `src/app/` routes. `src/components/` shared components. `src/components/home/` home sections.
 - `src/lib/data.ts` is the only place pages get data from. It returns sample data until the database is connected; swap its internals, not its callers.
-- `src/app/business/` For Businesses: `/business` is sign in or register; `(members)/` holds Home, Your business, Hiring and Bookings, gated in server code by `requireMember()` in `src/lib/session.ts`. Until Supabase Auth is connected, sign-in is a sample cookie (any number, any 6 digits) and posts, bookings and referrals are not stored; sample data is in `src/lib/members-sample.ts`. Each TODO marks what to connect.
+- `src/app/business/` For Businesses: `/business` is sign in or register; `(members)/` holds Home, Your business and Hiring, gated in server code by `requireMember()` in `src/lib/session.ts`. Until Supabase Auth is connected, sign-in is a sample cookie (any number, any 6 digits) and posts and referrals are not stored; sample data is in `src/lib/members-sample.ts`. Each TODO marks what to connect.
 - `public/photos/` sample shop and office photos (Unsplash licence). Replace with the businesses' own photos before launch.
 
 ## Commands

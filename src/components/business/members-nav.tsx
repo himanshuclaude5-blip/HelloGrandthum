@@ -7,10 +7,9 @@ const TABS = [
   { href: "/business/home", label: "Home" },
   { href: "/business/your-business", label: "Your business" },
   { href: "/business/hiring", label: "Hiring" },
-  { href: "/business/bookings", label: "Bookings" },
 ] as const;
 
-/** The members' tabs, in the order the owners asked for: Home, Your business, Hiring, Bookings. */
+/** The members' tabs, in the order the owners asked for: Home, Your business, Hiring. */
 export function MembersNav({ inquiries }: { inquiries: number }) {
   const path = usePathname();
   return (
