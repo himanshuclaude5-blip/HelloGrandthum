@@ -4,7 +4,7 @@ import { Arrow } from "@/components/ui";
 export function Categories({ categories }: { categories: { slug: string; name: string }[] }) {
   return (
     <section id="categories" aria-labelledby="categories-h" className="bg-white">
-      <div className="mx-auto max-w-[1200px] px-4 py-16 md:px-8 md:py-22">
+      <div className="mx-auto max-w-[1200px] px-4 pb-12 pt-16 md:px-8 md:pb-14 md:pt-22">
         <h2 id="categories-h" className="font-serif text-title-lg font-semibold md:text-display-sm">
           Browse by category
         </h2>

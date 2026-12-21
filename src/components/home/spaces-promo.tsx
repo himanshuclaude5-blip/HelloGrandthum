@@ -18,7 +18,7 @@ const fmt = (n: number) => n.toLocaleString("en-IN");
 export function SpacesPromo({ vacant, buildings, minArea, maxArea }: Props) {
   return (
     <section id="spaces" aria-label="Spaces and listings" className="bg-cream">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-6 px-4 py-16 md:px-8 md:py-22">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-6 px-4 pb-16 pt-12 md:px-8 md:pb-22 md:pt-18">
         <div className="dk stripes relative isolate flex min-h-[560px] flex-col gap-4 overflow-hidden rounded-panel bg-forest p-8 text-cream md:p-12">
           <svg aria-hidden="true" viewBox="0 0 376 216" className="absolute -bottom-6 -right-10 -z-10 w-[376px] rotate-[-6deg] opacity-90">
             {Array.from({ length: 4 }, (_, r) =>

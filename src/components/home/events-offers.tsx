@@ -19,7 +19,7 @@ function calendarHref(e: EventItem) {
 export function EventsOffers({ events, offers }: { events: EventItem[]; offers: OfferItem[] }) {
   return (
     <section id="events-offers" aria-labelledby="eo-h" className="bg-white">
-      <div className="mx-auto max-w-[1200px] px-4 py-16 md:px-8 md:py-22">
+      <div className="mx-auto max-w-[1200px] px-4 pb-12 pt-12 md:px-8 md:pb-14 md:pt-18">
         <h2 id="eo-h" className="font-serif text-title-lg font-semibold md:text-display-sm">
           Events and Offers
         </h2>

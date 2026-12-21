@@ -16,7 +16,7 @@ export function Retail({ shops }: { shops: ShopCard[] }) {
       aria-labelledby="retail-h"
       className="dk bg-forest text-cream"
     >
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-6 px-4 pb-8 pt-16 md:px-8 md:pt-22">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-6 px-4 pb-8 pt-12 md:px-8 md:pt-18">
         <div>
           <Eyebrow className="text-mustard">
             Retail Spaces · Ground to second floor
@@ -43,7 +43,7 @@ export function Retail({ shops }: { shops: ShopCard[] }) {
           </Link>
         </div>
       </div>
-      <div className="pb-16 pt-2 md:pb-22">
+      <div className="pb-12 pt-2 md:pb-14">
         <AutoRow
           paused={paused}
           reverse
