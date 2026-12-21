@@ -178,6 +178,30 @@ export async function getHomeData() {
 export type HomeData = Awaited<ReturnType<typeof getHomeData>>;
 
 /** The combined Happening page: every notice (pinned first), event and running offer. */
+/** Every business in the directory, A to Z, and every category, empty ones included. */
+export async function getDirectory() {
+  "use cache";
+  cacheLife("minutes");
+  const now = new Date();
+  const businesses = sample.businesses
+    .map((b) => ({
+      slug: b.slug,
+      name: b.name,
+      category: b.category as string,
+      categoryName: categoryName(b.category),
+      building: b.tower === "retail" ? "Retail Spaces" : towerName(b.tower),
+      place: `${floorLabel(b.tower, b.floor)} · ${b.unit}`,
+      band: b.band,
+      verified: profiles[b.slug]?.claimed !== false,
+      ...openStatus(b.hours, now),
+    }))
+    .sort((x, y) => x.name.localeCompare(y.name));
+  const categories = sample.categories
+    .map((c) => ({ slug: c.slug as string, name: c.name, count: businesses.filter((b) => b.category === c.slug).length }));
+  return { businesses, categories };
+}
+export type Directory = Awaited<ReturnType<typeof getDirectory>>;
+
 export async function getHappening() {
   "use cache";
   cacheLife("minutes");

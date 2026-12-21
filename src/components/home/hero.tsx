@@ -69,14 +69,19 @@ export function Hero({ stats, towers, categories }: Props) {
           </form>
 
           <nav aria-labelledby="hero-cats-h" className="mt-7 max-w-[580px]">
-            <h2 id="hero-cats-h" className="text-sm font-semibold text-mist">
-              Or browse by category
-            </h2>
+            <div className="flex items-center justify-between gap-4">
+              <h2 id="hero-cats-h" className="text-sm font-semibold text-mist">
+                Or browse by category
+              </h2>
+              <Link href="/categories" className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-mustard no-underline hover:text-cream">
+                All categories <span aria-hidden="true">→</span>
+              </Link>
+            </div>
             <ul className="mt-3 flex flex-wrap gap-2.5">
               {categories.map((c) => (
                 <li key={c.slug}>
                   <Link
-                    href={`/category/${c.slug}`}
+                    href={`/categories#${c.slug}`}
                     className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-sage px-4 text-sm font-medium text-cream no-underline hover:border-mustard hover:bg-cream/8 hover:text-cream"
                   >
                     {c.name}
