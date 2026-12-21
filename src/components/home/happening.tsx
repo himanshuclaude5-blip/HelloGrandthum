@@ -1,14 +1,7 @@
 import Link from "next/link";
 import { Arrow, AtGrandthum, Eyebrow } from "@/components/ui";
 import type { NoticeItem } from "@/lib/data";
-
-const TYPE_LABEL: Record<string, string> = {
-  maintenance: "Maintenance",
-  parking: "Parking",
-  security: "Security",
-  community: "Community",
-  general: "Notice",
-};
+import { NOTICE_TYPE_LABEL as TYPE_LABEL } from "@/lib/labels";
 
 export function Happening({ notices }: { notices: NoticeItem[] }) {
   const pinned = notices.find((n) => n.pinned);
@@ -24,7 +17,7 @@ export function Happening({ notices }: { notices: NoticeItem[] }) {
               <AtGrandthum name="Happening" />
             </h2>
           </div>
-          <Link href="/happening" className="text-base font-semibold">
+          <Link href="/happening#notices" className="text-base font-semibold">
             All notices <Arrow />
           </Link>
         </div>
@@ -52,7 +45,7 @@ export function Happening({ notices }: { notices: NoticeItem[] }) {
               {rest.map((n) => (
                 <li key={n.title}>
                   <Link
-                    href="/happening"
+                    href="/happening#notices"
                     className="flex items-start gap-4 rounded-2xl bg-white px-6 py-5 text-forest no-underline hover:shadow-[0_6px_16px_rgb(18_48_42/0.08)]"
                   >
                     <span className="flex-none rounded-full bg-sand px-3 py-1 text-xs font-semibold">{TYPE_LABEL[n.type]}</span>

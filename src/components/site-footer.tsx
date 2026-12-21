@@ -6,9 +6,9 @@ const COLUMNS = [
     title: "Explore",
     links: [
       { href: "/campus", label: "Campus view" },
-      { href: "/#offers", label: "Offers" },
-      { href: "/#events", label: "Events" },
-      { href: "/#jobs", label: "Jobs" },
+      { href: "/happening#offers", label: "Offers" },
+      { href: "/happening#events", label: "Events" },
+      { href: "/jobs", label: "Jobs" },
     ],
   },
   {

@@ -42,13 +42,14 @@ export type NoticeItem = {
 };
 
 export type EventItem = { title: string; month: string; day: string; time: string; location: string; startsAt: string };
-export type OfferItem = { title: string; business: string; ends: string };
+export type OfferItem = { title: string; business: string; businessSlug: string; ends: string };
 export type JobItem = {
   title: string;
   business: string;
   businessSlug: string;
   initial: string;
   band: Band;
+  tower: TowerSlug;
   place: string;
   type: JobTypeKey;
   workPattern: string;
@@ -118,6 +119,7 @@ export async function getHomeData() {
   const offers: OfferItem[] = sample.offers.map((o) => ({
     title: o.title,
     business: bySlug.get(o.business)!.name,
+    businessSlug: o.business,
     ends: dateFmt(o.endsOn, { day: "numeric", month: "short" }),
   }));
 
@@ -129,6 +131,7 @@ export async function getHomeData() {
       businessSlug: b.slug,
       initial: b.name.charAt(0),
       band: b.band,
+      tower: b.tower,
       place:
         b.tower === "retail"
           ? `Retail Spaces, ${floorLabel(b.tower, b.floor)}`
@@ -173,6 +176,22 @@ export async function getHomeData() {
 }
 
 export type HomeData = Awaited<ReturnType<typeof getHomeData>>;
+
+/** The combined Happening page: every notice (pinned first), event and running offer. */
+export async function getHappening() {
+  "use cache";
+  cacheLife("minutes");
+  const { notices, events, offers } = await getHomeData();
+  return { notices: [...notices].sort((a, b) => Number(b.pinned) - Number(a.pinned)), events, offers };
+}
+
+/** Every open role on campus, and the buildings to filter them by. */
+export async function getJobs() {
+  "use cache";
+  cacheLife("minutes");
+  const { jobs } = await getHomeData();
+  return { jobs, towers: sample.towers.map((t) => ({ slug: t.slug, name: t.name })) };
+}
 
 // ---------- Explore ----------
 

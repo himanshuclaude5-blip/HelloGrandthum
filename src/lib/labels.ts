@@ -6,3 +6,12 @@ export const JOB_TYPE_LABEL: Record<JobTypeKey, string> = {
   part_time: "Part time",
   internship: "Internship",
 };
+
+/** Notice types from Grandthum management. */
+export const NOTICE_TYPE_LABEL: Record<string, string> = {
+  maintenance: "Maintenance",
+  parking: "Parking",
+  security: "Security",
+  community: "Community",
+  general: "Notice",
+};

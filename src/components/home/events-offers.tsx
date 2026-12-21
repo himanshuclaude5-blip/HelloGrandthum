@@ -1,20 +1,7 @@
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
+import { calendarHref } from "@/lib/calendar";
 import type { EventItem, OfferItem } from "@/lib/data";
-
-/** Google Calendar link: works for every visitor without a download. */
-function calendarHref(e: EventItem) {
-  const start = new Date(e.startsAt);
-  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
-  const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: e.title,
-    dates: `${fmt(start)}/${fmt(end)}`,
-    location: `${e.location}, Grandthum, Greater Noida West`,
-  });
-  return `https://calendar.google.com/calendar/render?${params}`;
-}
 
 export function EventsOffers({ events, offers }: { events: EventItem[]; offers: OfferItem[] }) {
   return (
@@ -27,8 +14,8 @@ export function EventsOffers({ events, offers }: { events: EventItem[]; offers: 
           <div className="rounded-card bg-cream p-6 md:p-8">
             <div className="flex items-baseline justify-between">
               <h3 id="events" className="font-serif text-title font-semibold">Events</h3>
-              <Link href="/events" className="text-sm font-semibold">
-                Calendar <Arrow />
+              <Link href="/happening#events" className="text-sm font-semibold">
+                All events <Arrow />
               </Link>
             </div>
             {events.length === 0 ? (
@@ -42,7 +29,7 @@ export function EventsOffers({ events, offers }: { events: EventItem[]; offers: 
                       <span className="block font-serif text-title-sm font-semibold">{e.day}</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <Link href="/events" className="block text-base font-semibold text-forest no-underline hover:underline">
+                      <Link href="/happening#events" className="block text-base font-semibold text-forest no-underline hover:underline">
                         {e.title}
                       </Link>
                       <span className="text-sm text-slate">
@@ -61,7 +48,7 @@ export function EventsOffers({ events, offers }: { events: EventItem[]; offers: 
           <div className="rounded-card bg-cream p-6 md:p-8">
             <div className="flex items-baseline justify-between">
               <h3 id="offers" className="font-serif text-title font-semibold">Offers</h3>
-              <Link href="/offers" className="text-sm font-semibold">
+              <Link href="/happening#offers" className="text-sm font-semibold">
                 All offers <Arrow />
               </Link>
             </div>
@@ -75,7 +62,7 @@ export function EventsOffers({ events, offers }: { events: EventItem[]; offers: 
                       %
                     </span>
                     <span className="flex-1">
-                      <Link href="/offers" className="block text-base font-semibold text-forest no-underline hover:underline">
+                      <Link href="/happening#offers" className="block text-base font-semibold text-forest no-underline hover:underline">
                         {o.title}
                       </Link>
                       <span className="text-sm text-slate">

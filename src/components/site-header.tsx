@@ -5,8 +5,8 @@ import { LogoMark, LogoWordmark } from "@/components/logo";
 const NAV: { href: string | null; label: string }[] = [
   { href: "/#offices", label: "@Grandthum" },
   { href: "/explore", label: "Explore" },
-  { href: "/#events-offers", label: "Events & Offers" },
-  { href: "/#jobs", label: "Jobs" },
+  { href: "/happening", label: "Events & Offers" },
+  { href: "/jobs", label: "Jobs" },
   { href: "/#spaces", label: "Spaces" },
 ];
 
