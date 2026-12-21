@@ -14,7 +14,7 @@ Build what the design shows. When the design and this file disagree, ask.
 
 ## Rules
 
-- **Never `git push` without asking the user first and getting a yes.** Local commits are fine.
+- **Never `git push` without asking the user first and getting a yes, right before that push.** A push agreed before the work was finished doesn't count: show the finished work, ask, and wait. Local commits are fine.
 - Claude may be credited as a contributor (the `Co-Authored-By: Claude` line in commits is fine), but is never added as a collaborator on the GitHub repository.
 - Never commit secrets. Keys live in `.env.local` (git-ignored); `.env.example` lists the names only.
 - Roles are checked in server code on every request, not only hidden in the UI. Every admin decision writes to the audit log.
