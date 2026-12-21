@@ -20,9 +20,11 @@ export function Eyebrow({ children, className = "" }: { children: ReactNode; cla
 
 /** "Offices" + orange @ + "Grandthum" */
 export function AtGrandthum({ name, atClass = "text-orange" }: { name: string; atClass?: string }) {
+  // <wbr> lets a narrow phone break the line before "@" instead of overflowing the screen.
   return (
     <>
       {name}
+      <wbr />
       <span className={atClass}>@</span>Grandthum
     </>
   );
