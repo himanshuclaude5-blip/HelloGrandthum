@@ -1,5 +1,4 @@
 import { Hero } from "@/components/home/hero";
-import { Categories } from "@/components/home/categories";
 import { Offices } from "@/components/home/offices";
 import { Retail } from "@/components/home/retail";
 import { Happening } from "@/components/home/happening";
@@ -14,7 +13,6 @@ export default async function HomePage() {
   return (
     <>
       <Hero stats={data.stats} towers={data.towers} categories={data.categories} />
-      <Categories categories={data.categories} />
       <Offices offices={data.offices} />
       <Retail shops={data.shops} />
       <Happening notices={data.notices} />

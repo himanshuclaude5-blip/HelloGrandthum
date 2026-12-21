@@ -20,9 +20,6 @@ const PIN: Record<string, { left: string; top: string }> = {
   retail: { left: "36%", top: "75%" },
 };
 
-/** How many category links sit under the search; the rest are in "Browse by category" below. */
-const QUICK_CATEGORIES = 6;
-
 export function Hero({ stats, towers, categories }: Props) {
   // The building under the pointer or keyboard focus, lit on the photo and in the cards at once.
   const [active, setActive] = useState<string | null>(null);
@@ -76,7 +73,7 @@ export function Hero({ stats, towers, categories }: Props) {
               Or browse by category
             </h2>
             <ul className="mt-3 flex flex-wrap gap-2.5">
-              {categories.slice(0, QUICK_CATEGORIES).map((c) => (
+              {categories.map((c) => (
                 <li key={c.slug}>
                   <Link
                     href={`/category/${c.slug}`}
@@ -86,12 +83,6 @@ export function Hero({ stats, towers, categories }: Props) {
                   </Link>
                 </li>
               ))}
-              <li>
-                <a href="#categories" className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-mustard underline-offset-4 hover:text-mustard">
-                  All categories
-                  <span aria-hidden="true">→</span>
-                </a>
-              </li>
             </ul>
           </nav>
 
