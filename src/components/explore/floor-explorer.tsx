@@ -66,12 +66,38 @@ export function FloorExplorer({ data, initialUnit = null }: { data: FloorData; i
               <li aria-current="page">{floorName}</li>
             </ol>
           </nav>
-          <h1 className="mt-2.5 font-serif text-[36px] font-semibold leading-[1.1] md:text-display-sm">
-            {tower.name} · <em className="font-medium text-mustard">{floorName}</em>
-          </h1>
-          <p className="mt-1.5 text-base text-mist">
-            {tower.retail ? `${units.length} listed ${units.length === 1 ? "unit" : "units"}` : `${units.length} units`} · {listed} listed · {vacant} vacant
-          </p>
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+            <div className="min-w-0">
+            <h1 className="mt-2.5 font-serif text-[36px] font-semibold leading-[1.1] md:text-display-sm">
+              {tower.name} · <em className="font-medium text-mustard">{floorName}</em>
+            </h1>
+            <p className="mt-1.5 text-base text-mist">
+              {tower.retail ? `${units.length} listed ${units.length === 1 ? "unit" : "units"}` : `${units.length} units`} · {listed} listed · {vacant} vacant
+            </p>
+            </div>
+            {/* A quiet search for anything on campus; results open on Explore. */}
+            <form role="search" action="/explore" className="w-full sm:w-[300px]">
+              <label htmlFor="floor-q" className="sr-only">
+                Search businesses and units on campus
+              </label>
+              <div className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-forest-2 bg-cream/7 pl-4 pr-1 has-[input:focus-visible]:border-mustard">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-mist)" strokeWidth="2" strokeLinecap="round" className="flex-none">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  id="floor-q"
+                  name="q"
+                  type="search"
+                  placeholder="Find a business or unit"
+                  className="min-w-0 flex-1 bg-transparent py-2 text-sm text-cream placeholder:text-mist/80 focus:outline-none"
+                />
+                <button type="submit" className="min-h-9 flex-none cursor-pointer rounded-full px-3.5 text-sm font-semibold text-mustard hover:bg-cream/10">
+                  Search
+                </button>
+              </div>
+            </form>
+          </div>
 
           <div className="mt-5 flex flex-col gap-3 rounded-[20px] border border-forest-2 bg-cream/7 px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
