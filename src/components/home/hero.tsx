@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Eyebrow } from "@/components/ui";
 import { TowerSelect } from "@/components/tower-select";
@@ -109,21 +108,6 @@ export function Hero({ stats, towers }: Props) {
               </svg>
             </button>
           </div>
-          <Link
-            href="/visit"
-            className="absolute -left-4 bottom-8 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-forest no-underline shadow-[0_12px_32px_rgb(10_30_25/0.35)]"
-          >
-            <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-xl bg-mustard">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-forest)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z" />
-                <circle cx="12" cy="9.5" r="2.5" />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-sm font-semibold">Directions and parking</span>
-              <span className="text-xs text-slate">Gates, lift banks, visitor entry</span>
-            </span>
-          </Link>
         </div>
       </div>
     </section>
