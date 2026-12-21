@@ -11,11 +11,10 @@ const STEPS = [
 // Decorative floor plan: vacant units lit in mustard.
 const VACANT = new Set(["0-3", "1-1", "2-4", "3-2"]);
 
-type Props = { vacant: number; buildings: number; minArea: number; maxArea: number };
+// The range of unit sizes on offer across the campus, as Grandthum quotes it.
+const UNIT_SIZES = { from: "250", to: "4,000+" };
 
-const fmt = (n: number) => n.toLocaleString("en-IN");
-
-export function SpacesPromo({ vacant, buildings, minArea, maxArea }: Props) {
+export function SpacesPromo({ buildings }: { buildings: number }) {
   return (
     <section id="spaces" aria-label="Spaces and listings" className="bg-cream">
       <div className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-6 px-4 pb-16 pt-12 md:px-8 md:pb-22 md:pt-18">
@@ -43,27 +42,23 @@ export function SpacesPromo({ vacant, buildings, minArea, maxArea }: Props) {
           </p>
           <dl className="mt-2 flex flex-wrap gap-8">
             <div>
-              <dt className="text-sm text-mist">Vacant units</dt>
-              <dd className="mt-1 font-serif text-display-sm font-semibold leading-none text-mustard">{vacant}</dd>
-            </div>
-            <div>
               <dt className="text-sm text-mist">Buildings</dt>
               <dd className="mt-1 font-serif text-display-sm font-semibold leading-none">{buildings}</dd>
             </div>
             <div>
               <dt className="text-sm text-mist">Unit sizes</dt>
               <dd className="mt-1 font-serif text-display-sm font-semibold leading-none">
-                {fmt(minArea)}
-                <span className="text-title-sm">–{fmt(maxArea)} sq ft</span>
+                {UNIT_SIZES.from}
+                <span className="text-title-sm">–{UNIT_SIZES.to} sq ft</span>
               </dd>
             </div>
           </dl>
           <div className="mt-auto flex flex-wrap gap-3 pt-4">
-            <Link href="/spaces" className="inline-flex min-h-12 items-center rounded-full bg-orange px-6 text-base font-semibold text-white no-underline hover:bg-orange-dark">
-              View spaces
-            </Link>
             <Link href="/spaces#inquiry" className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-cream bg-forest px-6 text-base font-medium text-cream no-underline">
               Leasing inquiry
+            </Link>
+            <Link href="/explore" className="inline-flex min-h-12 items-center rounded-full bg-orange px-6 text-base font-semibold text-white no-underline hover:bg-orange-dark">
+              View spaces
             </Link>
           </div>
         </div>
@@ -74,7 +69,7 @@ export function SpacesPromo({ vacant, buildings, minArea, maxArea }: Props) {
             For business owners
           </Eyebrow>
           <h2 className="font-serif text-title-lg font-semibold md:text-display-sm">
-            One listing, <em className="font-medium">four ways</em> to be found
+            Put your business <em className="whitespace-nowrap font-medium">on the map</em>
           </h2>
           <div aria-hidden="true" className="mb-1 ml-1 mt-2 flex -rotate-2 items-center gap-3 self-start rounded-[20px] bg-white px-5 py-4 shadow-[0_12px_28px_rgb(18_48_42/0.18)]">
             <span className="grid size-11 place-items-center rounded-xl bg-forest font-serif text-title-sm font-semibold text-mustard">Y</span>
@@ -97,7 +92,7 @@ export function SpacesPromo({ vacant, buildings, minArea, maxArea }: Props) {
             ))}
           </ol>
           <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
-            <Link href="/list" className="inline-flex min-h-12 items-center rounded-full bg-forest px-6 text-base font-semibold text-cream no-underline hover:text-white">
+            <Link href="/business#register" className="inline-flex min-h-12 items-center rounded-full bg-forest px-6 text-base font-semibold text-cream no-underline hover:text-white">
               List your business
             </Link>
             <Link href="/business#verification" className="text-base font-semibold text-forest underline underline-offset-[3px] hover:text-forest">

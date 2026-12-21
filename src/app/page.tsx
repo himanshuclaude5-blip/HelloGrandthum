@@ -18,7 +18,7 @@ export default async function HomePage() {
       <Happening notices={data.notices} />
       <EventsOffers events={data.events} offers={data.offers} />
       <Jobs jobs={data.jobs} />
-      <SpacesPromo {...data.spaces} />
+      <SpacesPromo buildings={data.spaces.buildings} />
     </>
   );
 }
