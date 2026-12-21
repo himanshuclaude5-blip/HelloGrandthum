@@ -42,8 +42,8 @@ export function FloorExplorer({ data, initialUnit = null }: { data: FloorData; i
     if (label) url.searchParams.set("unit", label);
     else url.searchParams.delete("unit");
     window.history.replaceState(null, "", url);
-    // On narrow screens the details sit below the plan: bring them into view.
-    if (label && window.matchMedia("(max-width: 1023px)").matches) {
+    // Below xl the details sit below the plan: bring them into view.
+    if (label && window.matchMedia("(max-width: 1279px)").matches) {
       requestAnimationFrame(() => detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
     }
   };
@@ -150,34 +150,40 @@ export function FloorExplorer({ data, initialUnit = null }: { data: FloorData; i
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1376px] px-4 pb-18 pt-6 md:px-8">
-        <section
-          aria-label={`${effectiveView === "map" ? "Floor plan" : "Units"} of ${tower.name}, ${floorName}`}
-          className="rounded-card border-[1.5px] border-line-strong bg-white p-4 shadow-[0_6px_18px_rgb(18_48_42/0.08)] md:p-6"
-        >
-          {effectiveView === "map" ? (
-            <FloorMap units={units} sel={sel} onSelect={select} />
-          ) : (
-            <UnitList units={units} sel={sel} onSelect={select} retail={tower.retail} floorName={floorName} />
-          )}
-        </section>
-
-        <div className="mt-5 flex flex-wrap items-start gap-5">
-          <div ref={detailsRef} aria-live="polite" className="min-w-0 flex-[3_1_480px] scroll-mt-4">
-            {sel ? (
-              <Details unit={sel} towerName={tower.name} floor={floor} floorName={floorName} retail={tower.retail} onClear={() => select(null)} />
+      {/* From xl up the plan takes at most 75% of the width and the unit card sits on its right. */}
+      <div className="mx-auto grid max-w-[1376px] items-start gap-5 px-4 pb-18 pt-6 md:px-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <section
+            aria-label={`${effectiveView === "map" ? "Floor plan" : "Units"} of ${tower.name}, ${floorName}`}
+            className="rounded-card border-[1.5px] border-line-strong bg-white p-4 shadow-[0_6px_18px_rgb(18_48_42/0.08)] md:p-5"
+          >
+            {effectiveView === "map" ? (
+              <FloorMap units={units} sel={sel} onSelect={select} />
             ) : (
-              <div className="rounded-card border-[1.5px] border-dashed border-sage bg-white px-6 py-7 text-center">
-                <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-slate)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mx-auto">
-                  <path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z" />
-                  <circle cx="12" cy="9.5" r="2.5" />
-                </svg>
-                <h2 className="mt-2.5 font-serif text-title-sm font-semibold">Select a unit</h2>
-                <p className="mt-1.5 text-[15px] leading-normal text-slate">See who is there, when it is open and the way from the lifts.</p>
-              </div>
+              <UnitList units={units} sel={sel} onSelect={select} retail={tower.retail} floorName={floorName} />
             )}
+          </section>
+          <div className="hidden xl:block">
+            <Highlights units={units} onSelect={select} />
           </div>
+        </div>
 
+        <div ref={detailsRef} aria-live="polite" className="@container min-w-0 scroll-mt-4 xl:sticky xl:top-4">
+          {sel ? (
+            <Details unit={sel} towerName={tower.name} floor={floor} floorName={floorName} retail={tower.retail} onClear={() => select(null)} />
+          ) : (
+            <div className="rounded-card border-[1.5px] border-dashed border-sage bg-white px-6 py-7 text-center">
+              <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-slate)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mx-auto">
+                <path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+              <h2 className="mt-2.5 font-serif text-title-sm font-semibold">Select a unit</h2>
+              <p className="mt-1.5 text-[15px] leading-normal text-slate">See who is there, when it is open and the way from the lifts.</p>
+            </div>
+          )}
+        </div>
+
+        <div className="xl:hidden">
           <Highlights units={units} onSelect={select} />
         </div>
       </div>
@@ -203,7 +209,7 @@ function FloorMap({ units, sel, onSelect }: { units: ExploreUnit[]; sel: Explore
     <>
       <p className="mb-3 text-sm text-slate lg:hidden">Scroll sideways to see the whole floor.</p>
       <div className="overflow-x-auto pb-1">
-        <div className="relative aspect-[1265/630] w-full min-w-[880px] overflow-hidden rounded-[50%] border-3 border-forest bg-white">
+        <div className="relative aspect-[1265/630] w-full min-w-[880px] overflow-hidden xl:min-w-0 rounded-[50%] border-3 border-forest bg-white">
           <div aria-hidden="true" className="absolute bg-sand" style={toPercent(CORRIDOR.x1, CORRIDOR.y1, CORRIDOR.x2, CORRIDOR.y2)} />
 
           {PLAN_AREAS.map((a, i) => {
@@ -401,8 +407,8 @@ function Details({
   const pill = "inline-flex min-h-12 items-center rounded-full px-5.5 font-semibold no-underline";
 
   return (
-    <div className="dk flex flex-wrap gap-x-8 gap-y-5 rounded-card bg-forest px-6 py-6 text-cream md:px-7">
-      <div className="min-w-0 flex-[1_1_260px]">
+    <div className="dk flex flex-col gap-x-8 gap-y-5 rounded-card bg-forest px-6 py-6 text-cream @[600px]:flex-row @[600px]:px-7">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <p className="font-mono text-xs uppercase tracking-[0.14em] text-mustard">
             Unit {u.label} · {floorName}
@@ -455,7 +461,7 @@ function Details({
           )}
         </div>
       </div>
-      <div className="min-w-0 flex-[1_1_260px] border-forest-2 sm:border-l sm:pl-7">
+      <div className="min-w-0 flex-1 border-t border-forest-2 pt-5 @[600px]:border-l @[600px]:border-t-0 @[600px]:pl-7 @[600px]:pt-0">
         <h3 className="text-sm font-semibold text-mustard">How to get there</h3>
         <ol className="mt-3 flex flex-col gap-3">
           {steps.map((s, i) => (
@@ -476,7 +482,7 @@ function Details({
 function Highlights({ units, onSelect }: { units: ExploreUnit[]; onSelect: (l: string) => void }) {
   const items = units.filter((u) => u.kind !== "occupied");
   return (
-    <div className="min-w-0 flex-[2_1_320px] rounded-card border-[1.5px] border-line-strong bg-white p-5 shadow-[0_6px_18px_rgb(18_48_42/0.08)]">
+    <div className="min-w-0 rounded-card border-[1.5px] border-line-strong bg-white p-5 shadow-[0_6px_18px_rgb(18_48_42/0.08)]">
       <h2 className="font-serif text-xl font-semibold">Worth knowing on this floor</h2>
       {items.length ? (
         <ul className="mt-2.5">
