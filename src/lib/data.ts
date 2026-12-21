@@ -6,6 +6,7 @@ import { hoursSummary, openStatus, weekHours } from "@/lib/hours";
 import { PLAN_UNITS, planId, routeTo, unitLabel } from "@/lib/floor-plan";
 import * as sample from "@/lib/sample-data";
 import { profiles } from "@/lib/sample-profiles";
+import * as members from "@/lib/members-sample";
 import type { Band, TowerSlug } from "@/lib/sample-data";
 
 import type { JobTypeKey } from "@/lib/labels";
@@ -442,3 +443,177 @@ export async function getProfile(slug: string) {
 }
 
 export type Profile = NonNullable<Awaited<ReturnType<typeof getProfile>>>;
+
+// ---------- For Businesses: members' area ----------
+
+const shortTower = (slug: TowerSlug) => (slug === "retail" ? "Retail Spaces" : towerName(slug));
+
+/** A business as members see it everywhere: name, tile and where it is. */
+function memberCard(slug: string) {
+  const b = sample.businesses.find((x) => x.slug === slug)!;
+  return {
+    slug: b.slug,
+    name: b.name,
+    initial: b.name.charAt(0),
+    band: b.band,
+    unit: b.unit,
+    place: `${shortTower(b.tower)} · ${b.unit}`,
+    category: categoryName(b.category),
+    tower: b.tower,
+  };
+}
+export type MemberCard = ReturnType<typeof memberCard>;
+
+/** The signed-in business, for the members' bar. Null if the business isn't a member. */
+export async function getMemberBusiness(slug: string) {
+  "use cache";
+  if (!members.memberSlugs.includes(slug)) return null;
+  const card = memberCard(slug);
+  return { ...card, shortName: card.name.replace(/ (Interiors|IT Solutions|and Associates|Services|Advisors)$/, "") };
+}
+export type MemberBusiness = NonNullable<Awaited<ReturnType<typeof getMemberBusiness>>>;
+
+/** Every listed business, for "Register your business": members can't be claimed again. */
+export async function getClaimList() {
+  "use cache";
+  return sample.businesses.map((b) => {
+    const c = memberCard(b.slug);
+    return { ...c, meta: `${c.category} · ${c.place}`, member: members.memberSlugs.includes(b.slug) };
+  });
+}
+export type ClaimItem = Awaited<ReturnType<typeof getClaimList>>[number];
+
+/** Everything the members' home shows. */
+export async function getMembersHome(viewer: string) {
+  "use cache";
+  cacheLife("minutes");
+
+  const notices = [...sample.notices]
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned))
+    .slice(0, 2)
+    .map((n) => ({ title: n.title, body: n.body, pinned: n.pinned, postedBy: n.postedBy, posted: dateFmt(n.publishAt, { day: "numeric", month: "short" }) }));
+
+  const posts = members.boardPosts.map((p, i) => ({ id: `p${i}`, ...p, body: p.body ?? "", by: memberCard(p.business), mine: p.business === viewer }));
+
+  const events = members.memberEvents.map((e, i) => ({
+    id: `e${i}`,
+    title: e.title,
+    weekday: dateFmt(e.startsAt, { weekday: "short" }).toUpperCase(),
+    day: dateFmt(e.startsAt, { day: "numeric" }),
+    when: `${dateFmt(e.startsAt, { day: "numeric", month: "short" })}, ${dateFmt(e.startsAt, { hour: "numeric", minute: "2-digit", hour12: true })}`,
+    place: e.place,
+    going: e.going,
+    mine: e.mine,
+  }));
+
+  const directory = [...new Set([...members.recentlyJoined, ...members.memberSlugs])]
+    .filter((s) => s !== viewer)
+    .map((s) => ({ ...memberCard(s), keywords: members.directoryKeywords[s] ?? "", joined: s === members.recentlyJoined[0] }));
+
+  const next = members.myBookings.find((b) => b.day === 0);
+  const nextRoom = next ? members.rooms.find((r) => r.id === next.room)!.name : null;
+
+  return {
+    notices,
+    noticeCount: sample.notices.length,
+    posts,
+    events,
+    directory,
+    memberCount: members.memberSlugs.length,
+    today: dateFmt(new Date().toISOString(), { weekday: "long", day: "numeric", month: "long" }),
+    hour: Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date())),
+    summary: {
+      inquiries: members.insights.inquiries.filter((q) => q.unread).length,
+      booking: next && nextRoom ? `${nextRoom} · today ${hourLabel(next.start)}` : null,
+      passed: members.passedToMe.length,
+    },
+  };
+}
+export type MembersHome = Awaited<ReturnType<typeof getMembersHome>>;
+
+/** "3 pm", "12 pm", "9 am" */
+export function hourLabel(h: number) {
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${hh} ${h < 12 ? "am" : "pm"}`;
+}
+
+/** Insights for the signed-in business: monthly counts and where views come from. */
+export async function getMemberInsights() {
+  "use cache";
+  const ins = members.insights;
+  const monthName = (ym: string, opts: Intl.DateTimeFormatOptions) => dateFmt(`${ym}-15T12:00:00+05:30`, opts);
+  const last = ins.months[ins.months.length - 1];
+  const prev = ins.months[ins.months.length - 2];
+  return {
+    months: ins.months.map((m, i) => ({
+      short: monthName(m, { month: "short" }) + (i === ins.months.length - 1 ? " (so far)" : ""),
+      long: i === ins.months.length - 1 ? `1 to ${ins.soFarDays} ${monthName(m, { month: "long" })}` : monthName(m, { month: "long" }),
+    })),
+    period: `1 to ${ins.soFarDays} ${monthName(last, { month: "long" })}, compared with 1 to ${ins.soFarDays} ${monthName(prev, { month: "long" })}`,
+    prevMonth: monthName(prev, { month: "long" }),
+    metrics: Object.entries(ins.metrics).map(([key, m]) => ({ key, ...m })),
+    other: ins.other,
+    sources: ins.sources,
+    topics: ins.topics,
+    inquiries: ins.inquiries,
+    replyHours: ins.replyHours,
+  };
+}
+export type MemberInsights = Awaited<ReturnType<typeof getMemberInsights>>;
+
+/** Openings from members, and candidates passed on to the signed-in business. */
+export async function getHiring(viewer: string) {
+  "use cache";
+  const jobs = sample.jobs.map((j, i) => {
+    const d = members.jobDetails[j.business];
+    const by = memberCard(j.business);
+    return {
+      id: `j${i}`,
+      title: j.title,
+      type: j.type,
+      pay: j.pay ?? "Pay not listed",
+      pattern: j.workPattern,
+      hours: d?.hours ?? "",
+      posted: d?.posted ?? "",
+      isPublic: d?.isPublic ?? true,
+      referrals: d?.referrals ?? 0,
+      applyBy: dateFmt(j.applyBy, { day: "numeric", month: "short" }),
+      by,
+      area: by.tower === "retail" ? "Retail" : by.tower.replace("it-tower-", "Tower "),
+      mine: j.business === viewer,
+    };
+  });
+  const passed = members.passedToMe.map((c) => ({ ...c, from: memberCard(c.from), on: dateFmt(c.on, { day: "numeric", month: "short" }) }));
+  const businesses = members.memberSlugs.filter((s) => s !== viewer).map((s) => ({ slug: s, name: memberCard(s).name }));
+  return { jobs, passed, businesses };
+}
+export type HiringData = Awaited<ReturnType<typeof getHiring>>;
+
+/** Rooms, the next 7 days and who has each hour. Cached briefly so past hours stay right. */
+export async function getBookings() {
+  "use cache";
+  cacheLife("minutes");
+
+  const now = new Date();
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value]),
+  );
+  const nowHour = Number(parts.hour) + Number(parts.minute) / 60;
+  const base = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), 6, 30); // noon in India
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const iso = new Date(base + i * 86_400_000).toISOString();
+    return {
+      short: i === 0 ? "TODAY" : dateFmt(iso, { weekday: "short" }).toUpperCase(),
+      num: dateFmt(iso, { day: "numeric" }),
+      long: dateFmt(iso, { weekday: "long", day: "numeric", month: "long" }),
+      brief: i === 0 ? "Today" : dateFmt(iso, { weekday: "long", day: "numeric", month: "short" }),
+    };
+  });
+  const taken = members.rooms.map((_, r) =>
+    days.map((__, d) => Object.fromEntries(Object.entries(members.sampleTaken(r, d)).map(([h, slug]) => [h, memberCard(slug).name]))),
+  );
+  return { rooms: members.rooms, days, taken, mine: members.myBookings, nowHour, rules: members.BOOKING_RULES };
+}
+export type BookingsData = Awaited<ReturnType<typeof getBookings>>;

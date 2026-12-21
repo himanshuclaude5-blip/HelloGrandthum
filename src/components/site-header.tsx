@@ -57,7 +57,7 @@ export function SiteHeader() {
           href="/business"
           className="ml-auto inline-flex min-h-11 items-center rounded-full border-[1.5px] border-forest px-5 text-sm font-medium text-forest no-underline hover:bg-forest hover:text-cream md:ml-0"
         >
-          For businesses
+          For Businesses
         </Link>
       </div>
     </header>

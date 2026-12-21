@@ -14,10 +14,10 @@ const COLUMNS = [
   {
     title: "Businesses",
     links: [
-      { href: "/list", label: "List your business" },
+      { href: "/business#register", label: "List your business" },
       { href: "/business/marketplace", label: "Marketplace" },
       { href: "/#spaces", label: "Spaces" },
-      { href: "/dashboard", label: "Owner login" },
+      { href: "/business#sign-in", label: "Owner login" },
     ],
   },
   {
