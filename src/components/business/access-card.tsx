@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { claimBusiness, signIn, type ClaimState, type SignInState } from "@/app/business/actions";
 import { checkClaim, checkPhone, checkSignIn, maskPhone, PROOF_KINDS, type ClaimErrors, type ClaimField, type SignInErrors } from "@/lib/business-forms";
@@ -83,6 +84,62 @@ export function AccessCard({ claimList }: { claimList: ClaimItem[] }) {
         {tab === "signin" ? <SignIn onRegister={() => setTab("register")} /> : <Register claimList={claimList} initial={claim} onSignIn={() => setTab("signin")} />}
       </div>
     </div>
+  );
+}
+
+/**
+ * "List your business" on the home page: the same register steps as /business, in a popup.
+ * Sign in from inside it goes to the sign-in card on /business.
+ */
+export function ListBusinessButton({ claimList, className, children }: { claimList: ClaimItem[]; className: string; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  // A new key on every close gives the next opening a fresh search.
+  const [round, setRound] = useState(0);
+  const router = useRouter();
+
+  function open() {
+    dialog.current?.showModal();
+    dialog.current?.querySelector<HTMLInputElement>("#rg-q")?.focus();
+  }
+
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" onClick={open} className={`cursor-pointer ${className}`}>
+        {children}
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="Register your business"
+        onClose={() => setRound((r) => r + 1)}
+        onClick={(e) => {
+          // A click on the dimmed backdrop lands on the dialog itself: close it.
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[520px] overflow-y-auto rounded-card bg-white p-0 text-forest shadow-[0_18px_48px_rgb(18_48_42/0.28)] backdrop:bg-forest/55"
+      >
+        <div className="relative px-5 pb-7 pt-6 sm:px-7 [&_h2]:pr-10">
+          <Register
+            key={round}
+            claimList={claimList}
+            initial={null}
+            onSignIn={() => {
+              dialog.current?.close();
+              router.push("/business#sign-in");
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => dialog.current?.close()}
+            aria-label="Close"
+            className="absolute right-3 top-4 grid size-11 cursor-pointer place-items-center rounded-full text-slate hover:bg-sand hover:text-forest sm:right-4"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+      </dialog>
+    </>
   );
 }
 

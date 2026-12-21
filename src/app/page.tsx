@@ -5,10 +5,10 @@ import { Happening } from "@/components/home/happening";
 import { EventsOffers } from "@/components/home/events-offers";
 import { Jobs } from "@/components/home/jobs";
 import { SpacesPromo } from "@/components/home/spaces-promo";
-import { getHomeData } from "@/lib/data";
+import { getClaimList, getHomeData } from "@/lib/data";
 
 export default async function HomePage() {
-  const data = await getHomeData();
+  const [data, claimList] = await Promise.all([getHomeData(), getClaimList()]);
 
   return (
     <>
@@ -18,7 +18,7 @@ export default async function HomePage() {
       <Happening notices={data.notices} />
       <EventsOffers events={data.events} offers={data.offers} />
       <Jobs jobs={data.jobs} />
-      <SpacesPromo buildings={data.spaces.buildings} />
+      <SpacesPromo buildings={data.spaces.buildings} claimList={claimList} />
     </>
   );
 }

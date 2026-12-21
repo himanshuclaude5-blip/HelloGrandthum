@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ListBusinessButton } from "@/components/business/access-card";
 import { LeasingInquiry } from "@/components/leasing-inquiry";
 import { Eyebrow } from "@/components/ui";
+import type { ClaimItem } from "@/lib/data";
 
 const STEPS = [
   "A verified profile with its place on the building",
@@ -15,7 +17,7 @@ const VACANT = new Set(["0-3", "1-1", "2-4", "3-2"]);
 // The range of unit sizes on offer across the campus, as Grandthum quotes it.
 const UNIT_SIZES = { from: "250", to: "4,000+" };
 
-export function SpacesPromo({ buildings }: { buildings: number }) {
+export function SpacesPromo({ buildings, claimList }: { buildings: number; claimList: ClaimItem[] }) {
   return (
     <section id="spaces" aria-label="Spaces and listings" className="bg-cream">
       <div className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-6 px-4 pb-16 pt-12 md:px-8 md:pb-22 md:pt-18">
@@ -93,9 +95,9 @@ export function SpacesPromo({ buildings }: { buildings: number }) {
             ))}
           </ol>
           <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
-            <Link href="/business#register" className="inline-flex min-h-12 items-center rounded-full bg-forest px-6 text-base font-semibold text-cream no-underline hover:text-white">
+            <ListBusinessButton claimList={claimList} className="inline-flex min-h-12 items-center rounded-full bg-forest px-6 text-base font-semibold text-cream hover:text-white">
               List your business
-            </Link>
+            </ListBusinessButton>
             <Link href="/business#verification" className="text-base font-semibold text-forest underline underline-offset-[3px] hover:text-forest">
               How verification works <span aria-hidden="true">→</span>
             </Link>
