@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Board, BoardProvider, Directory, MemberEvents, NewPost } from "@/components/business/home-client";
+import { FeaturedBusinesses } from "@/components/business/featured";
 import { PagePlaceholder } from "@/components/business/placeholder";
 import { Eyebrow } from "@/components/ui";
 import { getMembersHome } from "@/lib/data";
@@ -24,9 +25,9 @@ async function Home() {
   const d = await getMembersHome(me.slug);
 
   const chips = [
-    d.summary.inquiries > 0 && { href: "/business/your-business", text: `${d.summary.inquiries} new ${d.summary.inquiries === 1 ? "inquiry" : "inquiries"}`, dot: true },
-    d.summary.passed > 0 && { href: "/business/hiring", text: `${d.summary.passed} ${d.summary.passed === 1 ? "candidate" : "candidates"} passed to you`, dot: false },
-  ].filter(Boolean) as { href: string; text: string; dot: boolean }[];
+    d.summary.passed > 0 && { href: "/business/hiring", text: `${d.summary.passed} ${d.summary.passed === 1 ? "candidate" : "candidates"} passed to you` },
+  ].filter(Boolean) as { href: string; text: string }[];
+  const n = d.summary.inquiries;
 
   return (
     <BoardProvider posts={d.posts} me={me}>
@@ -40,13 +41,21 @@ async function Home() {
           </div>
           <NewPost />
         </div>
-        {chips.length > 0 && (
-          <ul aria-label="For you today" className="mt-4 flex flex-wrap gap-2.5">
+        {(n > 0 || chips.length > 0) && (
+          <ul aria-label="For you today" className="mt-4 flex flex-wrap items-center gap-2.5">
+            {n > 0 && (
+              <li>
+                <Link href="/business/your-business/inquiries" className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-orange py-1.5 pl-1.5 pr-5 text-[15px] font-semibold text-white no-underline shadow-[0_6px_16px_rgb(180_70_26/0.28)] hover:bg-orange-dark hover:text-white">
+                  <span className="grid size-9 place-items-center rounded-full bg-white font-serif text-lg text-orange tabular-nums">{n}</span>
+                  New {n === 1 ? "inquiry" : "inquiries"} waiting
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">→</span>
+                </Link>
+              </li>
+            )}
             {chips.map((c) => (
               <li key={c.href}>
                 <Link href={c.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-line-strong bg-white px-4 text-sm text-forest no-underline hover:border-forest hover:text-forest">
-                  {c.dot && <span aria-hidden="true" className="size-2 rounded-full bg-orange" />}
-                  <span className={c.dot ? "font-semibold" : ""}>{c.text}</span>
+                  {c.text}
                 </Link>
               </li>
             ))}
@@ -58,18 +67,7 @@ async function Home() {
           <aside className="grid gap-5">
             <MemberEvents events={d.events} />
             <Directory members={d.directory} total={d.memberCount} />
-            <section aria-labelledby="dg-h" className="rounded-card border-[1.5px] border-line-strong bg-sand px-6 py-5.5">
-              <h2 id="dg-h" className="text-base font-semibold">
-                How we tell you
-              </h2>
-              <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1.5 text-sm leading-normal">
-                <dt className="text-slate">Official notices</dt>
-                <dd className="font-semibold">Straight away, on WhatsApp</dd>
-                <dt className="text-slate">Everything else</dt>
-                <dd className="font-semibold">Daily digest at 9 am</dd>
-              </dl>
-              <p className="mt-3 text-sm text-slate">You can change this once notifications are connected.</p>
-            </section>
+            <FeaturedBusinesses businesses={d.featured} />
           </aside>
         </div>
       </div>

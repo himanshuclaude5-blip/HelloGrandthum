@@ -16,7 +16,7 @@ export function MembersNav({ inquiries }: { inquiries: number }) {
     <nav aria-label="Members" className="order-last -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] md:order-none md:mx-0 md:w-auto md:flex-1 md:px-0">
       <ul className="flex gap-7 md:gap-8">
         {TABS.map((t) => {
-          const on = path === t.href;
+          const on = path === t.href || path.startsWith(`${t.href}/`);
           return (
             <li key={t.href} className="flex-none">
               <Link

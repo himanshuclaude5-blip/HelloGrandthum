@@ -53,6 +53,18 @@ export const memberEvents = [
   { title: "GST filing basics, a talk by Mehta and Associates", startsAt: "2027-01-06T17:00:00+05:30", place: "Meeting room B, IT Tower 3", going: 11, mine: true },
 ];
 
+/**
+ * Paid spots in the members' Featured Businesses box. Grandthum management books them;
+ * a business never sees itself here.
+ * TODO when the database is connected: read booked spots with their start and end dates.
+ */
+// inquire: the button opens the business's inquiry form instead of the top of its profile.
+export const featured: { business: string; pitch: string; cta: string; inquire?: boolean }[] = [
+  { business: "corner-cafe", pitch: "Office lunch orders for teams of 5 to 50, brought up to your floor. 15% off for members.", cta: "See the menu" },
+  { business: "greenleaf-clinic", pitch: "A free first consultation for anyone who works at Grandthum, until 31 January.", cta: "Book a visit", inquire: true },
+  { business: "codecraft-it-solutions", pitch: "Websites and apps for small businesses, with a year of support included.", cta: "Ask for a quote", inquire: true },
+];
+
 export const jobDetails: Record<string, { hours: string; posted: string; isPublic: boolean; referrals?: number }> = {
   "studio-verve-interiors": { hours: "Mon to Sat, 10 am to 7 pm", posted: "Posted 5 days ago", isPublic: true, referrals: 2 },
   "codecraft-it-solutions": { hours: "Mon to Fri, hybrid", posted: "Posted a week ago", isPublic: true },
@@ -97,10 +109,31 @@ export const insights = {
     { label: "Retail fit-out", count: 14 },
     { label: "Something else", count: 8 },
   ],
-  inquiries: [
-    { name: "Priya", topic: "Office fit-out", excerpt: "40 seats on floor 7, need a layout by January\u2026", ago: "1 h ago", unread: true },
-    { name: "Rohit", topic: "3D concept pack", excerpt: "For a caf\u00e9 in the retail block\u2026", ago: "5 h ago", unread: true },
-    { name: "Neha", topic: "Retail fit-out", excerpt: "Replied", ago: "Friday", unread: false },
-  ],
   replyHours: 3,
 };
+
+/**
+ * Inquiries sent to Studio Verve from its profile, newest first. Phone numbers use the
+ * 90000 sample range and emails example.com.
+ * TODO when the database is connected: read the business's inquiries and store replies.
+ */
+export type InboxItem = {
+  id: string;
+  name: string;
+  company?: string;
+  phone: string;
+  email?: string;
+  prefers: "WhatsApp" | "Call" | "Email";
+  topic: string;
+  message: string;
+  ago: string;
+  replied: boolean;
+};
+export const inbox: InboxItem[] = [
+  { id: "q-1042", name: "Priya Nair", company: "Ledgerline Fintech", phone: "90000 00431", email: "priya@ledgerline.example.com", prefers: "WhatsApp", topic: "Office fit-out", message: "We are moving 40 people to floor 7 of IT Tower 2 in March. We need a layout and a cost range by mid-January. Can we meet this week?", ago: "1 h ago", replied: false },
+  { id: "q-1041", name: "Rohit Bansal", phone: "90000 00432", prefers: "Call", topic: "3D concept pack", message: "Opening a small caf\u00e9 in the retail block, about 600 sq ft. Looking for a concept and renders before I sign the lease.", ago: "5 h ago", replied: false },
+  { id: "q-1039", name: "Neha Gupta", company: "Bloom Florist", phone: "90000 00433", prefers: "WhatsApp", topic: "Retail fit-out", message: "Need a storefront and display joinery for shop G-11. Budget is flexible for the right design.", ago: "Friday", replied: true },
+  { id: "q-1036", name: "Arjun Mehta", company: "Mehta and Associates", phone: "90000 00434", email: "arjun@mehta.example.com", prefers: "Email", topic: "Book a visit to the studio", message: "Would like to see some finished work before we refurbish our meeting room. Any afternoon next week works.", ago: "16 Dec", replied: true },
+  { id: "q-1031", name: "Sana Qureshi", phone: "90000 00435", prefers: "WhatsApp", topic: "Something else", message: "Do you take on residential projects too, or only offices and shops?", ago: "12 Dec", replied: true },
+];
+

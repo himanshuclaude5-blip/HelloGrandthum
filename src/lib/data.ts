@@ -530,15 +530,20 @@ export async function getMembersHome(viewer: string) {
     .filter((s) => s !== viewer)
     .map((s) => ({ ...memberCard(s), keywords: members.directoryKeywords[s] ?? "", joined: s === members.recentlyJoined[0] }));
 
+  const featured = members.featured
+    .filter((f) => f.business !== viewer)
+    .map((f) => ({ ...memberCard(f.business), pitch: f.pitch, cta: f.cta, href: `/b/${f.business}${f.inquire ? "#inquire" : ""}` }));
+
   return {
     posts,
+    featured,
     events,
     directory,
     memberCount: members.memberSlugs.length,
     today: dateFmt(new Date().toISOString(), { weekday: "long", day: "numeric", month: "long" }),
     hour: Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date())),
     summary: {
-      inquiries: members.insights.inquiries.filter((q) => q.unread).length,
+      inquiries: members.inbox.filter((q) => !q.replied).length,
       passed: members.passedToMe.length,
     },
   };
@@ -563,11 +568,40 @@ export async function getMemberInsights() {
     other: ins.other,
     sources: ins.sources,
     topics: ins.topics,
-    inquiries: ins.inquiries,
+    inquiries: members.inbox.slice(0, 3).map((q) => ({ id: q.id, name: q.name.split(" ")[0], topic: q.topic, excerpt: q.replied ? "Replied" : q.message.length > 48 ? `${q.message.slice(0, 46).trimEnd()}\u2026` : q.message, ago: q.ago, unread: !q.replied })),
     replyHours: ins.replyHours,
   };
 }
 export type MemberInsights = Awaited<ReturnType<typeof getMemberInsights>>;
+
+/** Everything sent to the signed-in business from its profile. */
+export async function getInquiries() {
+  "use cache";
+  return { items: members.inbox, replyHours: members.insights.replyHours };
+}
+export type InquiryInbox = Awaited<ReturnType<typeof getInquiries>>;
+
+/** What the owner can change on their profile, filled with what it shows today. */
+export async function getProfileDraft(slug: string) {
+  "use cache";
+  const b = sample.businesses.find((x) => x.slug === slug);
+  if (!b) return null;
+  const p = profiles[slug];
+  return {
+    ...memberCard(slug),
+    category: categoryName(b.category),
+    verifiedOn: p?.verifiedOn ? dateFmt(`${p.verifiedOn}-15T12:00:00+05:30`, { month: "long", year: "numeric" }) : null,
+    tagline: p?.tagline ?? "",
+    about: p?.about ?? "",
+    phone: p?.phone.replace(/^\+91\s?/, "") ?? "",
+    whatsapp: p?.whatsapp ?? false,
+    email: p?.email ?? "",
+    hours: b.hours,
+    services: (p?.services ?? []).map((s) => ({ title: s.title, body: s.body })),
+    primary: p?.primary ?? "Request a quote",
+  };
+}
+export type ProfileDraft = NonNullable<Awaited<ReturnType<typeof getProfileDraft>>>;
 
 /** Openings from members, and candidates passed on to the signed-in business. */
 export async function getHiring(viewer: string) {
