@@ -111,40 +111,43 @@ export function FloorExplorer({ data, initialUnit = null }: { data: FloorData; i
                 </div>
               )}
             </div>
-            <nav aria-label="Floor" className="flex flex-wrap items-center gap-1.5">
-              <span className="w-16 text-sm text-mist">Floor</span>
-              {data.floors.map((f) => {
-                const on = f.name === floorName;
-                const note = [f.listed && "has listed businesses", f.vacant && "has a vacant unit"].filter(Boolean).join(", ");
-                return (
-                  <Link
-                    key={f.href}
-                    href={f.href}
-                    aria-current={on ? "page" : undefined}
-                    aria-label={note ? `${f.name}, ${note}` : f.name}
-                    className={`relative grid size-11 place-items-center rounded-[10px] border-[1.5px] text-[15px] no-underline ${
-                      on ? "border-mustard bg-mustard font-semibold text-forest hover:text-forest" : "border-forest-2 bg-cream/6 text-cream hover:bg-cream/12 hover:text-cream"
-                    }`}
-                  >
-                    {f.label}
-                    {f.listed ? (
-                      <span aria-hidden="true" className={`absolute right-1 top-1 size-1.75 rounded-full ${on ? "bg-forest" : "bg-mustard"}`} />
-                    ) : f.vacant ? (
-                      <span aria-hidden="true" className={`absolute right-0.75 top-0.75 size-2 rounded-full border-[1.5px] border-dashed ${on ? "border-forest" : "border-cream"}`} />
-                    ) : null}
-                  </Link>
-                );
-              })}
-              <span className="ml-2 inline-flex flex-wrap gap-3.5 text-[13px] text-mist">
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="size-2 rounded-full bg-mustard" />
-                  Listed businesses
+            <nav aria-label="Floor" className="flex items-start gap-1.5">
+              <span className="flex min-h-11 w-16 flex-none items-center text-sm text-mist">Floor</span>
+              {/* Tall towers wrap onto more rows; the rows line up under the first button. */}
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                {data.floors.map((f) => {
+                  const on = f.name === floorName;
+                  const note = [f.listed && "has listed businesses", f.vacant && "has a vacant unit"].filter(Boolean).join(", ");
+                  return (
+                    <Link
+                      key={f.href}
+                      href={f.href}
+                      aria-current={on ? "page" : undefined}
+                      aria-label={note ? `${f.name}, ${note}` : f.name}
+                      className={`relative grid size-11 place-items-center rounded-[10px] border-[1.5px] text-[15px] no-underline ${
+                        on ? "border-mustard bg-mustard font-semibold text-forest hover:text-forest" : "border-forest-2 bg-cream/6 text-cream hover:bg-cream/12 hover:text-cream"
+                      }`}
+                    >
+                      {f.label}
+                      {f.listed ? (
+                        <span aria-hidden="true" className={`absolute right-1 top-1 size-1.75 rounded-full ${on ? "bg-forest" : "bg-mustard"}`} />
+                      ) : f.vacant ? (
+                        <span aria-hidden="true" className={`absolute right-0.75 top-0.75 size-2 rounded-full border-[1.5px] border-dashed ${on ? "border-forest" : "border-cream"}`} />
+                      ) : null}
+                    </Link>
+                  );
+                })}
+                <span className="ml-2 inline-flex flex-wrap gap-3.5 text-[13px] text-mist">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true" className="size-2 rounded-full bg-mustard" />
+                    Listed businesses
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true" className="size-2.25 rounded-full border-[1.5px] border-dashed border-cream" />
+                    Vacant unit
+                  </span>
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="size-2.25 rounded-full border-[1.5px] border-dashed border-cream" />
-                  Vacant unit
-                </span>
-              </span>
+              </div>
             </nav>
           </div>
         </div>

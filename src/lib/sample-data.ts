@@ -7,8 +7,8 @@ export type Band = "mustard" | "forest" | "forest2" | "orange";
 
 // letter: the prefix on unit numbers, as on the Tower B plan ("B-406" = IT Tower 2, floor 4, unit 06).
 export const towers = [
-  { slug: "it-tower-1", name: "IT Tower 1", type: "it", floorCount: 12, letter: "A" },
-  { slug: "it-tower-2", name: "IT Tower 2", type: "it", floorCount: 12, letter: "B" },
+  { slug: "it-tower-1", name: "IT Tower 1", type: "it", floorCount: 34, letter: "A" },
+  { slug: "it-tower-2", name: "IT Tower 2", type: "it", floorCount: 30, letter: "B" },
   { slug: "it-tower-3", name: "IT Tower 3", type: "it", floorCount: 12, letter: "C" },
   { slug: "retail", name: "Retail Spaces", type: "retail", floorCount: 3, letter: "" },
 ] as const;
