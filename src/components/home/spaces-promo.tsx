@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LeasingInquiry } from "@/components/leasing-inquiry";
 import { Eyebrow } from "@/components/ui";
 
 const STEPS = [
@@ -54,9 +55,9 @@ export function SpacesPromo({ buildings }: { buildings: number }) {
             </div>
           </dl>
           <div className="mt-auto flex flex-wrap gap-3 pt-4">
-            <Link href="/spaces#inquiry" className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-cream bg-forest px-6 text-base font-medium text-cream no-underline">
+            <LeasingInquiry className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-cream bg-forest px-6 text-base font-medium text-cream hover:bg-cream/10">
               Leasing inquiry
-            </Link>
+            </LeasingInquiry>
             <Link href="/explore" className="inline-flex min-h-12 items-center rounded-full bg-orange px-6 text-base font-semibold text-white no-underline hover:bg-orange-dark">
               View spaces
             </Link>

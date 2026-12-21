@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, type CSSProperties } from "react";
+import { LeasingInquiry } from "@/components/leasing-inquiry";
 import { BAND_TILE } from "@/components/ui";
 import { Rings } from "@/components/explore/rings";
 import type { ExploreUnit, FloorData } from "@/lib/data";
@@ -479,9 +480,12 @@ function Details({
             </>
           )}
           {u.kind === "vacant" && (
-            <Link href={`/spaces?unit=${encodeURIComponent(u.label)}`} className={`${pill} bg-orange text-white hover:bg-orange-dark hover:text-white`}>
+            <LeasingInquiry
+              unit={{ label: u.label, place: `${towerName}, ${floorName}`, area: u.areaSqFt, kind: retail ? "Shop" : "Office" }}
+              className={`${pill} bg-orange text-white hover:bg-orange-dark`}
+            >
               Leasing inquiry
-            </Link>
+            </LeasingInquiry>
           )}
           {u.kind === "occupied" && (
             <Link href="/business" className={`${pill} border-[1.5px] border-cream text-cream hover:bg-cream/10 hover:text-cream`}>
