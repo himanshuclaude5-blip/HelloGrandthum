@@ -5,12 +5,13 @@ import type { WeeklyHours } from "@/db/schema";
 
 export type Band = "mustard" | "forest" | "forest2" | "orange";
 
+// blurb: what the building is mostly known for, under its name on the home page.
 // letter: the prefix on unit numbers, as on the Tower B plan ("B-406" = IT Tower 2, floor 4, unit 06).
 export const towers = [
-  { slug: "it-tower-1", name: "IT Tower 1", type: "it", floorCount: 34, letter: "A" },
-  { slug: "it-tower-2", name: "IT Tower 2", type: "it", floorCount: 30, letter: "B" },
-  { slug: "it-tower-3", name: "IT Tower 3", type: "it", floorCount: 12, letter: "C" },
-  { slug: "retail", name: "Retail Spaces", type: "retail", floorCount: 3, letter: "" },
+  { slug: "it-tower-1", name: "IT Tower 1", type: "it", floorCount: 34, letter: "A", blurb: "Finance and Legal" },
+  { slug: "it-tower-2", name: "IT Tower 2", type: "it", floorCount: 30, letter: "B", blurb: "Tech and SaaS" },
+  { slug: "it-tower-3", name: "IT Tower 3", type: "it", floorCount: 12, letter: "C", blurb: "Design and Services" },
+  { slug: "retail", name: "Retail Spaces", type: "retail", floorCount: 3, letter: "", blurb: "Shops and Clinics" },
 ] as const;
 
 export type TowerSlug = (typeof towers)[number]["slug"];
