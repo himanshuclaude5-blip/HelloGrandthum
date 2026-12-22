@@ -7,6 +7,7 @@ const BASE = "/business/your-business";
 const TABS = [
   { label: "Profile", href: `${BASE}/profile` },
   { label: "Inquiries", href: `${BASE}/inquiries` },
+  { label: "Applicants", href: `${BASE}/applicants` },
   { label: "Offers and jobs" },
   { label: "Insights", href: BASE },
   { label: "Team" },
@@ -33,13 +34,14 @@ export function YourBusinessActions({ slug }: { slug: string }) {
 }
 
 /** The Your business tabs. Offers and jobs, and Team come with the owner dashboard (build phase 3). */
-export function YourBusinessNav({ unread }: { unread: number }) {
+export function YourBusinessNav({ inquiries, applicants }: { inquiries: number; applicants: number }) {
   const path = usePathname();
   return (
     <nav aria-label="Your business" className="mt-6 overflow-x-auto border-b-[1.5px] border-line-strong [scrollbar-width:none]">
       <ul className="flex gap-1">
         {TABS.map((t) => {
-          const badge = t.label === "Inquiries" && unread > 0 && (
+          const unread = t.label === "Inquiries" ? inquiries : t.label === "Applicants" ? applicants : 0;
+          const badge = unread > 0 && (
             <span className="rounded-full bg-orange px-2 py-0.5 text-xs font-semibold text-white">{unread} new</span>
           );
           if (!("href" in t))

@@ -106,6 +106,9 @@ export function Hiring({ d, me }: { d: HiringData; me: MemberBusiness }) {
                 <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                   {j.mine ? (
                     <>
+                      <Link href={`/business/your-business/applicants#${j.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-orange px-4.5 text-sm font-semibold text-white no-underline hover:bg-orange-dark hover:text-white">
+                        {j.applicants === 0 ? "No applicants yet" : `See ${j.applicants} ${j.applicants === 1 ? "applicant" : "applicants"}`} <span aria-hidden="true">→</span>
+                      </Link>
                       <span className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-line-strong px-4 text-sm text-slate" aria-disabled="true">
                         Editing comes with the owner dashboard
                       </span>

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Apply } from "@/components/jobs/apply";
 import { BAND_TILE } from "@/components/ui";
+import { APPLICATIONS_OPEN } from "@/lib/apply";
 import type { JobItem } from "@/lib/data";
 import type { TowerSlug } from "@/lib/sample-data";
 import { JOB_TYPE_LABEL, type JobTypeKey } from "@/lib/labels";
@@ -58,7 +60,7 @@ export function JobBoard({ jobs, towers }: { jobs: JobItem[]; towers?: { slug: T
       ) : (
         <ul className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-5">
           {shown.map((j) => (
-            <li key={j.title} className="flex flex-col gap-3 rounded-card bg-white p-6">
+            <li key={j.id} className="flex flex-col gap-3 rounded-card bg-white p-6">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className={`grid size-11 flex-none place-items-center rounded-xl font-serif text-title-sm font-semibold ${BAND_TILE[j.band]}`}>
                   {j.initial}
@@ -78,14 +80,17 @@ export function JobBoard({ jobs, towers }: { jobs: JobItem[]; towers?: { slug: T
               <p className="text-sm text-slate">{j.pay}</p>
               <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
                 <span className="text-sm text-slate">Apply by {j.applyBy}</span>
-                {/* TODO when applications are built: open the application form for this job. Until then, Apply goes to the business's contact details. */}
-                <Link
-                  href={`/b/${j.businessSlug}#contact`}
-                  aria-label={`Apply for ${j.title} at ${j.business}`}
-                  className="inline-flex min-h-11 items-center rounded-full bg-orange px-5 text-sm font-semibold text-white no-underline hover:bg-orange-dark hover:text-white"
-                >
-                  Apply
-                </Link>
+                {APPLICATIONS_OPEN ? (
+                  <Apply job={j} />
+                ) : (
+                  <Link
+                    href={`/b/${j.businessSlug}#contact`}
+                    aria-label={`Apply for ${j.title} at ${j.business}`}
+                    className="inline-flex min-h-11 items-center rounded-full bg-orange px-5 text-sm font-semibold text-white no-underline hover:bg-orange-dark hover:text-white"
+                  >
+                    Apply
+                  </Link>
+                )}
               </div>
             </li>
           ))}

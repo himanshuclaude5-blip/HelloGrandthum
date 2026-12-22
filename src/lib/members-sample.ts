@@ -39,13 +39,40 @@ export const directoryKeywords: Record<string, string> = {
 
 export type PostKind = "need" | "offer" | "free" | "lost";
 
-export const boardPosts: { kind: PostKind; business: string; ago: string; title: string; body?: string; replies: string; daysLeft: number }[] = [
-  { kind: "need", business: "mehta-and-associates", ago: "40 min ago", title: "A courier for daily document pickups", body: "Two pickups a day, A-204 to the GST office in Sector 62. Looking for someone already working in the building.", replies: "3 replies", daysLeft: 6 },
-  { kind: "offer", business: "corner-cafe", ago: "2 h ago", title: "15% off office lunch orders for members, Monday to Friday", body: "Order by 11:30 am and we deliver to your desk at 1 pm. Show the member code at the counter.", replies: "12 interested", daysLeft: 5 },
-  { kind: "free", business: "codecraft-it-solutions", ago: "Yesterday", title: "Six office chairs, free, collect from B-406", body: "Mesh backs, all working. We\u2019re moving to standing desks.", replies: "2 asked", daysLeft: 6 },
-  { kind: "lost", business: "campus-pharmacy", ago: "Yesterday", title: "Found: a car key with a blue tag", body: "Left at our counter on Sunday evening. Describe the key ring to collect it.", replies: "", daysLeft: 6 },
-  { kind: "need", business: "studio-salon", ago: "2 days ago", title: "A designer for our new price list and window sign", replies: "1 reply", daysLeft: 5 },
-  { kind: "offer", business: "quick-fix-services", ago: "3 days ago", title: "Free AC filter check for offices on floor 5 this week", replies: "4 interested", daysLeft: 4 },
+/** Who to ask for at each member business. Sample names; phone and email come from the business's profile. */
+export const contactPeople: Record<string, { name: string; role: string }> = {
+  "studio-verve-interiors": { name: "Ananya Verma", role: "Owner" },
+  "codecraft-it-solutions": { name: "Rahul Bansal", role: "Office manager" },
+  "mehta-and-associates": { name: "Nikhil Mehta", role: "Partner" },
+  "kavita-rao-advocate": { name: "Kavita Rao", role: "Advocate" },
+  "skyline-property-advisors": { name: "Sameer Gupta", role: "Leasing manager" },
+  "quick-fix-services": { name: "Imran Khan", role: "Service manager" },
+  "greenleaf-clinic": { name: "Pooja Sinha", role: "Front desk" },
+  "corner-cafe": { name: "Arjun Malik", role: "Manager" },
+  "campus-pharmacy": { name: "Deepak Yadav", role: "Pharmacist" },
+  "studio-salon": { name: "Neha Kapoor", role: "Owner" },
+};
+
+/** A post stays on the board for this many days, counting the day it was posted. */
+export const BOARD_DAYS = 30;
+
+/** Newest first. Days count back from today so the sample board never looks empty; `ago` is only for posts from today. */
+export const boardPosts: { kind: PostKind; business: string; daysAgo: number; ago?: string; title: string; body?: string; replies: string }[] = [
+  { kind: "need", business: "mehta-and-associates", daysAgo: 0, ago: "40 min ago", title: "A courier for daily document pickups", body: "Two pickups a day, A-204 to the GST office in Sector 62. Looking for someone already working in the building.", replies: "3 replies" },
+  { kind: "offer", business: "corner-cafe", daysAgo: 0, ago: "2 h ago", title: "15% off office lunch orders for members, Monday to Friday", body: "Order by 11:30 am and we deliver to your desk at 1 pm. Show the member code at the counter.", replies: "12 interested" },
+  { kind: "free", business: "codecraft-it-solutions", daysAgo: 1, title: "Six office chairs, free, collect from B-406", body: "Mesh backs, all working. We\u2019re moving to standing desks.", replies: "2 asked" },
+  { kind: "lost", business: "campus-pharmacy", daysAgo: 1, title: "Found: a car key with a blue tag", body: "Handed in at our counter. Describe the key ring to collect it.", replies: "" },
+  { kind: "need", business: "studio-salon", daysAgo: 2, title: "A designer for our new price list and window sign", replies: "1 reply" },
+  { kind: "need", business: "studio-verve-interiors", daysAgo: 2, title: "A carpenter for a two-day fit-out in IT Tower 2", body: "Shelving and one partition. Starts the first week of January.", replies: "2 replies" },
+  { kind: "offer", business: "quick-fix-services", daysAgo: 3, title: "Free AC filter check for offices on floor 5", replies: "4 interested" },
+  { kind: "offer", business: "greenleaf-clinic", daysAgo: 6, title: "Blood pressure and sugar checks for office teams", body: "We come to your floor. Groups of 10 or more.", replies: "7 interested" },
+  { kind: "need", business: "kavita-rao-advocate", daysAgo: 9, title: "A shared printer and scanner near A-302", body: "About 200 pages a month. Happy to split the running cost.", replies: "2 replies" },
+  { kind: "free", business: "skyline-property-advisors", daysAgo: 12, title: "Two whiteboards, free to a good office", replies: "5 asked" },
+  { kind: "lost", business: "corner-cafe", daysAgo: 15, title: "Found: black umbrella with a wooden handle", replies: "" },
+  { kind: "offer", business: "codecraft-it-solutions", daysAgo: 15, title: "A free website check for members", body: "Send us your link and we\u2019ll reply with three things to fix.", replies: "9 interested" },
+  { kind: "need", business: "greenleaf-clinic", daysAgo: 19, title: "An electrician for two new power points", replies: "4 replies" },
+  { kind: "free", business: "mehta-and-associates", daysAgo: 23, title: "Box files and folders, about 60", replies: "3 asked" },
+  { kind: "offer", business: "campus-pharmacy", daysAgo: 27, title: "Free first aid kit refills for member offices", replies: "11 interested" },
 ];
 
 export const memberEvents = [
@@ -54,16 +81,17 @@ export const memberEvents = [
 ];
 
 /**
- * Paid spots in the members' Featured Businesses box. Grandthum management books them;
- * a business never sees itself here.
- * TODO when the database is connected: read booked spots with their start and end dates.
+ * The paid ad on the members' home, one at a time. Grandthum management books it;
+ * a business never sees its own ad.
+ * TODO when the database is connected: read the booked ad with its start and end dates and artwork.
  */
-// inquire: the button opens the business's inquiry form instead of the top of its profile.
-export const featured: { business: string; pitch: string; cta: string; inquire?: boolean }[] = [
-  { business: "corner-cafe", pitch: "Office lunch orders for teams of 5 to 50, brought up to your floor. 15% off for members.", cta: "See the menu" },
-  { business: "greenleaf-clinic", pitch: "A free first consultation for anyone who works at Grandthum, until 31 January.", cta: "Book a visit", inquire: true },
-  { business: "codecraft-it-solutions", pitch: "Websites and apps for small businesses, with a year of support included.", cta: "Ask for a quote", inquire: true },
-];
+export const featuredAd = {
+  business: "corner-cafe",
+  headline: "Team lunch, brought up to your floor",
+  pitch: "Office orders for 5 to 50 people.",
+  offer: { big: "15%", small: "off for members" },
+  cta: "See the menu",
+};
 
 export const jobDetails: Record<string, { hours: string; posted: string; isPublic: boolean; referrals?: number }> = {
   "studio-verve-interiors": { hours: "Mon to Sat, 10 am to 7 pm", posted: "Posted 5 days ago", isPublic: true, referrals: 2 },
@@ -137,3 +165,41 @@ export const inbox: InboxItem[] = [
   { id: "q-1031", name: "Sana Qureshi", phone: "90000 00435", prefers: "WhatsApp", topic: "Something else", message: "Do you take on residential projects too, or only offices and shops?", ago: "12 Dec", replied: true },
 ];
 
+/**
+ * People who applied to a business's job, newest first. Names are made up, phone numbers use
+ * the 90000 sample range and emails example.com. The resume text becomes a sample PDF.
+ * TODO when the database is connected: read the business's applications and store the sorting.
+ */
+export type SampleApplicant = {
+  id: string;
+  business: string;
+  jobTitle: string;
+  name: string;
+  phone: string;
+  email?: string;
+  note?: string;
+  ago: string;
+  status: "new" | "shortlisted" | "rejected";
+  resume: { about: string; experience: string[]; education: string[]; skills: string };
+};
+export const applicants: SampleApplicant[] = [
+  {
+    id: "a-207", business: "studio-verve-interiors", jobTitle: "Junior interior designer", name: "Ishita Malhotra", phone: "90000 00521", email: "ishita@mail.example.com", ago: "3 h ago", status: "new",
+    note: "I live in Gaur City, ten minutes away, and can start from the second week of January. My portfolio has two office projects.",
+    resume: { about: "Interior designer with one year of studio experience in office and retail projects.", experience: ["Junior designer, a Noida studio, 2025 to 2026: drawings and site visits for four office fit-outs.", "Intern, retail design firm, 2025: material boards and 3D views."], education: ["B.Des Interior Design, 2025"], skills: "AutoCAD, SketchUp, V-Ray, material selection, site measurement" },
+  },
+  {
+    id: "a-206", business: "studio-verve-interiors", jobTitle: "Junior interior designer", name: "Karan Bhatia", phone: "90000 00522", ago: "yesterday", status: "new",
+    resume: { about: "Recent interior design graduate looking for a first full-time role.", experience: ["Final-year project: a 1,200 sq ft co-working space, from concept to working drawings.", "Summer intern, furniture workshop, 2025."], education: ["Diploma in Interior Design, 2026"], skills: "AutoCAD, SketchUp, hand sketching, furniture detailing" },
+  },
+  {
+    id: "a-204", business: "studio-verve-interiors", jobTitle: "Junior interior designer", name: "Ritu Chauhan", phone: "90000 00523", email: "ritu@mail.example.com", ago: "3 days ago", status: "shortlisted",
+    note: "I have handled shop fit-outs on site, including vendor follow-up. Happy to come in for a trial day.",
+    resume: { about: "Designer with two years in retail interiors and hands-on site coordination.", experience: ["Designer, retail fit-out company, 2024 to 2026: nine shop interiors across Delhi NCR.", "Site assistant, 2024: measurements, vendor follow-up and snag lists."], education: ["B.Sc Interior Design, 2024"], skills: "AutoCAD, 3ds Max, BOQs, vendor coordination, site supervision" },
+  },
+  {
+    id: "a-203", business: "studio-verve-interiors", jobTitle: "Junior interior designer", name: "Mohit Saini", phone: "90000 00524", email: "mohit@mail.example.com", ago: "4 days ago", status: "rejected",
+    note: "My background is in print design and I would like to move into interiors.",
+    resume: { about: "Graphic designer with three years in print, moving into interior design.", experience: ["Graphic designer, print house, 2023 to 2026: brochures, signage and packaging."], education: ["B.A. Applied Arts, 2023"], skills: "Illustrator, Photoshop, InDesign, basic SketchUp" },
+  },
+];

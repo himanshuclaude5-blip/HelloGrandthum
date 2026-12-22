@@ -31,7 +31,7 @@ async function Frame({ children }: { children: ReactNode }) {
         </div>
         <YourBusinessActions slug={me.slug} />
       </div>
-      <YourBusinessNav unread={summary.inquiries} />
+      <YourBusinessNav inquiries={summary.inquiries} applicants={summary.applicants} />
       {children}
     </div>
   );

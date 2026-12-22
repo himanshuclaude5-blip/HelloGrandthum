@@ -6,6 +6,7 @@ import { hoursSummary, openStatus, weekHours } from "@/lib/hours";
 import { PLAN_UNITS, planId, routeTo, unitLabel } from "@/lib/floor-plan";
 import * as sample from "@/lib/sample-data";
 import { profiles } from "@/lib/sample-profiles";
+import { sampleResume } from "@/lib/sample-resume";
 import * as members from "@/lib/members-sample";
 import type { Band, TowerSlug } from "@/lib/sample-data";
 
@@ -44,6 +45,7 @@ export type NoticeItem = {
 export type EventItem = { title: string; month: string; day: string; time: string; location: string; startsAt: string };
 export type OfferItem = { title: string; business: string; businessSlug: string; ends: string };
 export type JobItem = {
+  id: string;
   title: string;
   business: string;
   businessSlug: string;
@@ -123,9 +125,10 @@ export async function getHomeData() {
     ends: dateFmt(o.endsOn, { day: "numeric", month: "short" }),
   }));
 
-  const jobs: JobItem[] = sample.jobs.map((j) => {
+  const jobs: JobItem[] = sample.jobs.map((j, i) => {
     const b = bySlug.get(j.business)!;
     return {
+      id: `j${i}`,
       title: j.title,
       business: b.name,
       businessSlug: b.slug,
@@ -532,12 +535,64 @@ export async function getClaimList() {
 }
 export type ClaimItem = Awaited<ReturnType<typeof getClaimList>>[number];
 
+/** Who to contact about a post on the members' board. Only signed-in members are sent this. */
+function postContact(slug: string, title: string) {
+  const p = profiles[slug];
+  const text = encodeURIComponent(`Hello, I saw your post on HelloGrandthum: ${title}`);
+  return {
+    ...(members.contactPeople[slug] ?? { name: "", role: "" }),
+    phone: p?.phone.replace(/^\+91\s?/, "") ?? "",
+    tel: p?.phone ? `tel:${p.phone.replace(/\s/g, "")}` : null,
+    whatsapp: p?.phone && p.whatsapp ? `https://wa.me/${p.phone.replace(/\D/g, "")}?text=${text}` : null,
+    email: p?.email ?? null,
+    mailto: p?.email ? `mailto:${p.email}?subject=${encodeURIComponent(title)}` : null,
+  };
+}
+
+/** The date in Noida, as 2026-12-22. */
+const dayKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+const daysBefore = (from: Date, n: number) => new Date(from.getTime() - n * 86_400_000);
+
+/** The days a post on the board can be from: the last BOARD_DAYS days, in weeks from Monday. Days outside them are null. */
+function boardCalendar(now: Date) {
+  const days = Array.from({ length: members.BOARD_DAYS }, (_, i) => {
+    const at = daysBefore(now, members.BOARD_DAYS - 1 - i).toISOString();
+    const date = dateFmt(at, { day: "numeric" });
+    return {
+      key: dayKey(at),
+      date,
+      /** Shown on the first day and on the 1st, so it's clear where the month changes. */
+      month: i === 0 || date === "1" ? dateFmt(at, { month: "short" }) : "",
+      label: dateFmt(at, { weekday: "long", day: "numeric", month: "long" }),
+      today: i === members.BOARD_DAYS - 1,
+    };
+  });
+  const lead = (new Date(`${days[0].key}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const cells = [...Array<null>(lead).fill(null), ...days];
+  while (cells.length % 7) cells.push(null);
+  const short = (n: number) => dateFmt(daysBefore(now, n).toISOString(), { day: "numeric", month: "short" });
+  return {
+    range: `${short(members.BOARD_DAYS - 1)} to ${short(0)}`,
+    days: members.BOARD_DAYS,
+    today: days[days.length - 1].key,
+    weeks: Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7)),
+  };
+}
+
 /** Everything the members' home shows. */
 export async function getMembersHome(viewer: string) {
   "use cache";
   cacheLife("minutes");
 
-  const posts = members.boardPosts.map((p, i) => ({ id: `p${i}`, ...p, body: p.body ?? "", by: memberCard(p.business), mine: p.business === viewer }));
+  const now = new Date();
+  const calendar = boardCalendar(now);
+  const posts = members.boardPosts
+    .filter((p) => p.daysAgo < members.BOARD_DAYS)
+    .map((p, i) => {
+      const at = daysBefore(now, p.daysAgo).toISOString();
+      const ago = p.ago ?? (p.daysAgo === 1 ? "Yesterday" : p.daysAgo < 7 ? `${p.daysAgo} days ago` : dateFmt(at, { day: "numeric", month: "short" }));
+      return { id: `p${i}`, ...p, ago, day: dayKey(at), daysLeft: members.BOARD_DAYS - p.daysAgo, body: p.body ?? "", by: memberCard(p.business), mine: p.business === viewer, contact: p.business === viewer ? null : postContact(p.business, p.title) };
+    });
 
   const events = members.memberEvents.map((e, i) => ({
     id: `e${i}`,
@@ -554,13 +609,14 @@ export async function getMembersHome(viewer: string) {
     .filter((s) => s !== viewer)
     .map((s) => ({ ...memberCard(s), keywords: members.directoryKeywords[s] ?? "", joined: s === members.recentlyJoined[0] }));
 
-  const featured = members.featured
-    .filter((f) => f.business !== viewer)
-    .map((f) => ({ ...memberCard(f.business), pitch: f.pitch, cta: f.cta, href: `/b/${f.business}${f.inquire ? "#inquire" : ""}` }));
+  const booked = members.featuredAd;
+  const adPhoto = sample.businesses.find((b) => b.slug === booked.business)?.photo;
+  const ad = booked.business !== viewer && adPhoto ? { ...booked, ...memberCard(booked.business), photo: adPhoto, href: `/b/${booked.business}` } : null;
 
   return {
     posts,
-    featured,
+    calendar,
+    ad,
     events,
     directory,
     memberCount: members.memberSlugs.length,
@@ -569,6 +625,7 @@ export async function getMembersHome(viewer: string) {
     summary: {
       inquiries: members.inbox.filter((q) => !q.replied).length,
       passed: members.passedToMe.length,
+      applicants: members.applicants.filter((a) => a.business === viewer && a.status === "new").length,
     },
   };
 }
@@ -627,6 +684,42 @@ export async function getProfileDraft(slug: string) {
 }
 export type ProfileDraft = NonNullable<Awaited<ReturnType<typeof getProfileDraft>>>;
 
+const applicantsFor = (slug: string, jobTitle: string) => members.applicants.filter((a) => a.business === slug && a.jobTitle === jobTitle);
+
+/** The signed-in business's open jobs, each with the people who applied. */
+export async function getApplicants(viewer: string) {
+  "use cache";
+  return sample.jobs.flatMap((j, i) =>
+    j.business !== viewer
+      ? []
+      : {
+          id: `j${i}`,
+          title: j.title,
+          type: j.type,
+          applyBy: dateFmt(j.applyBy, { day: "numeric", month: "short" }),
+          applicants: applicantsFor(viewer, j.title).map((a) => ({
+            id: a.id,
+            name: a.name,
+            phone: a.phone,
+            email: a.email ?? null,
+            note: a.note ?? "",
+            ago: a.ago,
+            status: a.status,
+            fileName: resumeName(a.name),
+          })),
+        },
+  );
+}
+export type ApplicantJob = Awaited<ReturnType<typeof getApplicants>>[number];
+
+const resumeName = (name: string) => `${name.replace(/[^A-Za-z]+/g, "-")}-resume.pdf`;
+
+/** One applicant's resume, or null unless they applied to this business. Not cached: it's private. */
+export async function getApplicantResume(viewer: string, id: string) {
+  const a = members.applicants.find((x) => x.id === id && x.business === viewer);
+  return a ? { fileName: resumeName(a.name), body: sampleResume(a) } : null;
+}
+
 /** Openings from members, and candidates passed on to the signed-in business. */
 export async function getHiring(viewer: string) {
   "use cache";
@@ -643,6 +736,8 @@ export async function getHiring(viewer: string) {
       posted: d?.posted ?? "",
       isPublic: d?.isPublic ?? true,
       referrals: d?.referrals ?? 0,
+      // Only the business that posted the job is sent its applicant count.
+      applicants: j.business === viewer ? applicantsFor(viewer, j.title).length : 0,
       applyBy: dateFmt(j.applyBy, { day: "numeric", month: "short" }),
       by,
       area: by.tower === "retail" ? "Retail" : by.tower.replace("it-tower-", "Tower "),
