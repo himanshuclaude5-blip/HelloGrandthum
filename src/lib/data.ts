@@ -740,7 +740,6 @@ export async function getHiring(viewer: string) {
       applicants: j.business === viewer ? applicantsFor(viewer, j.title).length : 0,
       applyBy: dateFmt(j.applyBy, { day: "numeric", month: "short" }),
       by,
-      area: by.tower === "retail" ? "Retail" : by.tower.replace("it-tower-", "Tower "),
       mine: j.business === viewer,
     };
   });

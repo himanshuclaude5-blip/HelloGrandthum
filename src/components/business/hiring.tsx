@@ -11,7 +11,6 @@ const TYPE_TAG: Record<JobTypeKey, string> = {
   part_time: "bg-butter text-ochre",
   internship: "bg-leaf text-success",
 };
-const AREAS = ["Tower 1", "Tower 2", "Tower 3", "Retail"] as const;
 
 const chip = (on: boolean) =>
   `inline-flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] px-4 text-[15px] ${
@@ -21,11 +20,10 @@ const chip = (on: boolean) =>
 /** Openings, candidates passed to you, and the form to pass one on. */
 export function Hiring({ d, me }: { d: HiringData; me: MemberBusiness }) {
   const [type, setType] = useState<JobTypeKey | "all">("all");
-  const [area, setArea] = useState<string>("all");
   const [to, setTo] = useState<string>("any");
   const form = useRef<HTMLElement>(null);
 
-  const shown = d.jobs.filter((j) => (type === "all" || j.type === type) && (area === "all" || j.area === area));
+  const shown = d.jobs.filter((j) => type === "all" || j.type === type);
 
   function referTo(slug: string) {
     setTo(slug);
@@ -44,21 +42,12 @@ export function Hiring({ d, me }: { d: HiringData; me: MemberBusiness }) {
             {shown.length} {shown.length === 1 ? "opening" : "openings"}
           </span>
         </div>
-        <div className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
-          <div role="group" aria-label="Type of work" className="flex flex-wrap gap-2">
-            {(["all", "full_time", "part_time", "internship"] as const).map((t) => (
-              <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={chip(type === t)}>
-                {t === "all" ? "All" : JOB_TYPE_LABEL[t]}
-              </button>
-            ))}
-          </div>
-          <div role="group" aria-label="Building" className="flex flex-wrap gap-2">
-            {["all", ...AREAS].map((a) => (
-              <button key={a} type="button" aria-pressed={area === a} onClick={() => setArea(a)} className={chip(area === a)}>
-                {a === "all" ? "All buildings" : a}
-              </button>
-            ))}
-          </div>
+        <div role="group" aria-label="Type of work" className="mt-4 flex flex-wrap gap-2">
+          {(["all", "full_time", "part_time", "internship"] as const).map((t) => (
+            <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={chip(type === t)}>
+              {t === "all" ? "All" : JOB_TYPE_LABEL[t]}
+            </button>
+          ))}
         </div>
 
         {shown.length === 0 ? (
@@ -66,10 +55,7 @@ export function Hiring({ d, me }: { d: HiringData; me: MemberBusiness }) {
             No openings match.{" "}
             <button
               type="button"
-              onClick={() => {
-                setType("all");
-                setArea("all");
-              }}
+              onClick={() => setType("all")}
               className="cursor-pointer font-semibold text-orange underline underline-offset-3"
             >
               Show all openings
