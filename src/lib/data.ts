@@ -160,13 +160,6 @@ export async function getHomeData() {
       openNow: withStatus.filter((b) => b.open).length,
       buildings: sample.towers.length,
     },
-    towers: sample.towers.map((t) => ({
-      slug: t.slug,
-      name: t.name,
-      blurb: t.blurb,
-      href: `/explore/${t.slug}`,
-      listed: withStatus.filter((b) => b.tower === t.slug).length,
-    })),
     categories: sample.homeCategories.map((slug) => ({ slug, name: categoryName(slug) })),
     offices,
     shops,

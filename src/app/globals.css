@@ -112,6 +112,23 @@
   );
 }
 
+/* Home hero on desktop (see components/home/hero.tsx). Designed at 1376 x 770 and always that shape, whatever the
+   window height or browser zoom; on a narrower window everything on it shrinks with its width. The text stops
+   shrinking at 86% so it stays readable. 80px = the gaps at the sides plus the scrollbar. */
+@media (min-width: 64rem) {
+  .hero-fit {
+    --u: clamp(0.05375rem, (100vw - 80px) / 1376, 0.0625rem);
+    --spacing: calc(var(--u) * 4);
+    --text-xs: calc(var(--u) * 12);
+    --text-sm: calc(var(--u) * 14);
+    --text-base: calc(var(--u) * 16);
+    --text-lg: calc(var(--u) * 18);
+    --text-display-lg: calc(var(--u) * 76);
+    height: auto;
+    aspect-ratio: 1376 / 770;
+  }
+}
+
 /* Auto-sliding rows (see components/auto-row.tsx): a scrollable strip without a visible scrollbar. */
 .auto-row {
   scrollbar-width: none;

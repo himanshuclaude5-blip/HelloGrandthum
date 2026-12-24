@@ -12,7 +12,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero stats={data.stats} towers={data.towers} categories={data.categories} />
+      <Hero stats={data.stats} categories={data.categories} />
       <Offices offices={data.offices} />
       <Retail shops={data.shops} />
       <Happening notices={data.notices} />

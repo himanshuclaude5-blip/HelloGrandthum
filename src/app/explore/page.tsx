@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CampusView } from "@/components/explore/campus-view";
 import { ExploreSearch, ExploreSearchFromUrl } from "@/components/explore/explore-search";
 import { Rings } from "@/components/explore/rings";
 import { Eyebrow } from "@/components/ui";
@@ -18,22 +19,26 @@ export default async function ExplorePage() {
     <>
       <section aria-labelledby="explore-h" className="dk relative overflow-hidden bg-forest text-cream">
         <Rings className="-right-20 -top-22" />
-        <div className="relative mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-14">
-          <Eyebrow className="text-mustard">Explore · Grandthum campus</Eyebrow>
-          <h1 id="explore-h" className="mt-2 font-serif text-display-sm font-semibold tracking-[-0.01em] md:text-display">
-            Explore <em className="font-medium text-mustard">Grandthum</em>
-          </h1>
-          <p className="mt-3 max-w-[560px] text-lg leading-normal text-mist">
-            Find a business, a unit or a free space across IT Towers 1, 2, 3 and Retail Spaces.
-          </p>
-          <Suspense fallback={<ExploreSearch places={data.places} towers={data.towers} />}>
-            <ExploreSearchFromUrl places={data.places} towers={data.towers} />
-          </Suspense>
+        <div className="relative mx-auto grid max-w-[1200px] items-start gap-12 px-4 pb-10 pt-10 md:px-8 lg:grid-cols-2">
+          {/* Kept at the top, not centred, so the search does not move while its results open. */}
+          <div className="min-w-0 lg:pt-12">
+            <Eyebrow className="text-mustard">Explore · Grandthum campus</Eyebrow>
+            <h1 id="explore-h" className="mt-2 font-serif text-display-sm font-semibold tracking-[-0.01em] md:text-display">
+              Explore <em className="font-medium text-mustard">Grandthum</em>
+            </h1>
+            <p className="mt-3 max-w-[560px] text-lg leading-normal text-mist">
+              Find a business, a unit or a free space across IT Towers 1, 2, 3 and Retail Spaces.
+            </p>
+            <Suspense fallback={<ExploreSearch places={data.places} towers={data.towers} />}>
+              <ExploreSearchFromUrl places={data.places} towers={data.towers} />
+            </Suspense>
+          </div>
+          <CampusView buildings={data.buildings} />
         </div>
       </section>
 
       <section aria-labelledby="buildings-h">
-        <div className="mx-auto max-w-[1200px] px-4 pb-10 pt-14 md:px-8">
+        <div className="mx-auto max-w-[1200px] px-4 pb-10 pt-8 md:px-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="buildings-h" className="font-serif text-title-lg font-semibold">
@@ -53,7 +58,7 @@ export default async function ExplorePage() {
             </p>
           </div>
 
-          <ul className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-5">
+          <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-5">
             {data.buildings.map((b) => (
               <li key={b.slug}>
                 <BuildingCard building={b} />
