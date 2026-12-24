@@ -29,6 +29,8 @@
   --color-ochre: #5c4600;
   --color-sky: #dde6ee; /* with navy: Lost and found, Full time */
   --color-navy: #26435e;
+  --color-logo-green: #4d9a72; /* the logo only */
+  --color-logo-blue: #7fb0c9; /* the logo only */
 
   --font-serif: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
