@@ -7,7 +7,6 @@ const NAV: { href: string | null; label: string }[] = [
   { href: "/explore", label: "Explore" },
   { href: "/happening", label: "Events & Offers" },
   { href: "/jobs", label: "Jobs" },
-  { href: "/#spaces", label: "Spaces" },
 ];
 
 export function SiteHeader() {
