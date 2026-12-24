@@ -33,12 +33,12 @@ function Section({ id, label, className = "", children }: { id: string; label: s
 export function ProfileView({ p }: { p: Profile }) {
   const sections = [
     { id: "overview", label: "Overview" },
-    ...(p.week ? [{ id: "hours", label: "Hours" }] : []),
     ...(p.services ? [{ id: "services", label: "Services" }] : []),
     ...(p.work ? [{ id: "work", label: "Work" }] : []),
     ...(p.offers.length ? [{ id: "offers", label: "Offers" }] : []),
     ...(p.jobs.length ? [{ id: "jobs", label: "Jobs" }] : []),
     { id: "contact", label: "Contact" },
+    ...(p.week ? [{ id: "hours", label: "Hours" }] : []),
   ];
   const primaryTopic = p.topics[0];
 
@@ -109,25 +109,6 @@ export function ProfileView({ p }: { p: Profile }) {
               {p.verifyNote} Something wrong? <Link href={`/report?listing=${p.slug}`}>Report this listing</Link>
             </p>
           </section>
-
-          {p.week && (
-            <Section id="hours" label="Opening hours">
-              <table className="mt-3.5 w-full border-collapse text-base">
-                <caption className="sr-only">Opening hours this week</caption>
-                <tbody>
-                  {p.week.map((w) => (
-                    <tr key={w.day} className={w.today ? "bg-sand font-semibold" : "border-t border-line first:border-t-0"}>
-                      <th scope="row" className="px-3 py-2.5 text-left font-[inherit]">
-                        {w.day}
-                      </th>
-                      <td className="px-3 py-2.5">{w.hours}</td>
-                      <td className="px-3 py-2.5 text-right text-[13px]">{w.today ? (p.status.open ? "Today · open now" : "Today") : ""}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Section>
-          )}
 
           {p.services && (
             <Section id="services" label="Services and packages">
@@ -295,6 +276,26 @@ export function ProfileView({ p }: { p: Profile }) {
             </section>
           )}
         </aside>
+
+        {/* Last on the page at every width: after both columns, and after the inquiry form on a phone. */}
+        {p.week && (
+          <Section id="hours" label="Opening hours" className="col-span-full w-full max-w-[480px]">
+            <table className="mt-3.5 w-full border-collapse text-base">
+              <caption className="sr-only">Opening hours this week</caption>
+              <tbody>
+                {p.week.map((w) => (
+                  <tr key={w.day} className={w.today ? "bg-sand font-semibold" : "border-t border-line first:border-t-0"}>
+                    <th scope="row" className="px-3 py-2.5 text-left font-[inherit]">
+                      {w.day}
+                    </th>
+                    <td className="px-3 py-2.5">{w.hours}</td>
+                    <td className="px-3 py-2.5 text-right text-[13px]">{w.today ? (p.status.open ? "Today · open now" : "Today") : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Section>
+        )}
       </div>
 
       <MobileBar p={p} />
